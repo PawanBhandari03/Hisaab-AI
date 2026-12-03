@@ -1,0 +1,59 @@
+[
+  {
+    "id": "M-01",
+    "channel": "text",
+    "from_name": "+91 70200 31842",
+    "from_phone": "+91 70200 31842",
+    "sent_at": "2026-12-03T18:42:00+05:30",
+    "text": "Namaste seth, Sanju bhau Junnar wala bol raha hu, naya number hai. Kal 60 katta kanda diya tha, paisa kab milega?",
+    "note": "Hinglish text from a new number: nickname 'Sanju bhau' must match Sanjay Kale (Junnar), not Sunita Kale (Junnar)."
+  },
+  {
+    "id": "M-02",
+    "channel": "text",
+    "from_name": "+91 88050 61290",
+    "from_phone": "+91 88050 61290",
+    "sent_at": "2026-12-03T18:55:00+05:30",
+    "text": "नमस्कार शेठ, मी रमेश पाटील, शिरूरहून बोलतोय. माझे पैसे कधी मिळणार?",
+    "note": "Marathi (voice note in the final demo): two Ramesh Patils in Shirur, so the agent must ask, not guess."
+  },
+  {
+    "id": "M-03",
+    "channel": "photo",
+    "from_name": "Shree Ganesh Weighbridge",
+    "from_phone": "+91 20 2645 4471",
+    "sent_at": "2026-12-03T19:05:00+05:30",
+    "file": "weighbridge_slip_ws4471.png",
+    "text": "",
+    "note": "Printed Marathi/English weighbridge slip: name alone is ambiguous, the vehicle number links it to LOT-0412."
+  },
+  {
+    "id": "M-04",
+    "channel": "photo",
+    "from_name": "Gupta Traders",
+    "from_phone": "+91 98900 20202",
+    "sent_at": "2026-12-03T19:20:00+05:30",
+    "file": "sale_note_lot412.png",
+    "text": "Lot 412 ka parchi",
+    "note": "Handwritten sale chit: ₹1,400/q is far below today's live Agmarknet price, and the buyer is over his credit limit: held."
+  },
+  {
+    "id": "M-05",
+    "channel": "csv",
+    "from_name": "Bank statement export",
+    "from_phone": "",
+    "sent_at": "2026-12-03T19:30:00+05:30",
+    "file": "bank_export_sai_agro.csv",
+    "text": "",
+    "note": "Bank CSV: two payments match lots, one is on account, one is from an unknown payer."
+  },
+  {
+    "id": "M-06",
+    "channel": "text",
+    "from_name": "Lakshmi Jadhav",
+    "from_phone": "+91 99700 55405",
+    "sent_at": "2026-12-03T19:40:00+05:30",
+    "text": "शेठ, माझा कांदा कधी विकणार? आज काय भाव चालू आहे?",
+    "note": "Marathi text from a registered number: lot not sold yet, so the reply gives today's live onion prices."
+  }
+]

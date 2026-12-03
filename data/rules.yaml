@@ -1,0 +1,43 @@
+# Settlement policy for one commission agent. These are synthetic, configurable values for the demo,
+# not official APMC rates: every agent sets their own.
+agent:
+  name: Patil & Sons Commission Agents
+  market: APMC Shirur
+  state: Maharashtra
+
+deductions:
+  commission_pct: 6.0        # agent's commission on the gross sale value
+  hamali_per_bag: 12         # loading/unloading labour, rupees per bag
+  weighing_per_bag: 3        # weighbridge fee, rupees per bag
+  advance_recovery_cap_pct: 50   # recover at most this share of the payout against an advance
+
+price_check:
+  # A sale rate is compared with the median modal price of the same commodity across these
+  # districts on the latest Agmarknet day.
+  districts: [Pune, Ahmednagar, Nashik]
+  hold_below_pct: 75         # rate below 75% of the market median -> hold
+  hold_above_pct: 140        # rate above 140% -> hold (likely a typo)
+
+weight_check:
+  slip_tolerance_kg: 2       # gross - tare must equal net within this many kg
+
+matching:
+  min_score: 0.60            # reranker score below this is not a candidate
+  margin: 0.08               # top two candidates closer than this, with nothing else to tell them apart -> ask
+
+approval:
+  # Every payout and every ledger change waits for a person. Nothing that moves money is automatic.
+  required_for: [payout, sale, weight, payment, arrival]
+
+models:
+  transcribe: openai/whisper-large-v3-turbo
+  ocr: lightonai/LightOnOCR-3-4B
+  fields: fastino/gliner2-large-v1
+  intent: fastino/GLiNER2.5-Decide
+  embed: BAAI/bge-m3
+  rerank: Qwen/Qwen3-Reranker-4B
+  translate_fast: google/madlad400-3b-mt
+  translate_good: tencent/Hy-MT2-1.8B
+  guard: Qwen/Qwen3Guard-Gen-4B
+  llm: Qwen/Qwen3.8-27B-FP8
+  gemini_fallback: gemini-3.5-flash

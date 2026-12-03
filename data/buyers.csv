@@ -1,0 +1,4 @@
+buyer_id,name,aliases,city,phone,language,credit_limit,outstanding
+B-201,Sai Agro Exports,SAI AGRO|Sai Agro|SAI AGRO EXPORTS,Pune,+91 98230 10201,en,500000,89090
+B-202,Gupta Traders,GUPTA TRD|Gupta|Gupta Trading Co,Nashik,+91 98900 20202,hi,200000,185000
+B-203,Nashik Fresh Pvt Ltd,NASHIK FRESH|Nashik Fresh,Nashik,+91 97640 30203,en,300000,20460

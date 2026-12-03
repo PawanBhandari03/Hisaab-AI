@@ -1,0 +1,6 @@
+code,name,agmarknet_name,aliases,name_hi,name_mr,kg_per_bag_min,kg_per_bag_max
+ONION,Onion,Onion,onion|onions|kanda|kaanda|kande|pyaaz|pyaj|pyaz|कांदा|कांदे|कांद्या|कांद्याचे|प्याज|प्याज़|प्याजा,प्याज़,कांदा,45,55
+POTATO,Potato,Potato,potato|potatoes|aloo|alu|batata|बटाटा|बटाटे|आलू|आलु,आलू,बटाटा,45,55
+TOMATO,Tomato,Tomato,tomato|tamatar|tamata|टोमॅटो|टमाटर|टोमाटो,टमाटर,टोमॅटो,20,30
+GARLIC,Garlic,Garlic,garlic|lasun|lahsun|लसूण|लहसुन,लहसुन,लसूण,40,50
+SOYABEAN,Soyabean,Soyabean,soyabean|soybean|soya|सोयाबीन,सोयाबीन,सोयाबीन,55,65

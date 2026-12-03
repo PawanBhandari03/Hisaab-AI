@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hisaab AI · the AI back-office for farm-produce markets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">हि</div>
+      <div>
+        <div class="brand-name">Hisaab AI</div>
+        <div class="brand-tag">Every farmer's <i>hisaab</i>, settled right.</div>
+      </div>
+    </div>
+    <div class="ticker" id="ticker">Loading today's market prices…</div>
+    <div class="top-actions">
+      <span class="agent" id="agent"></span>
+      <button class="btn ghost" id="warmBtn" title="Start cold SIE models before a demo">Warm up models</button>
+      <button class="btn" id="runAllBtn">▶ Process inbox</button>
+      <button class="btn ghost" id="resetBtn">Reset demo</button>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-text">
+      <h1>WhatsApp chaos in. Settled accounts out.</h1>
+      <p>India's farm-produce commission agents get voice notes in Marathi and Hindi, photos of weighbridge slips,
+        handwritten sale chits and bank exports every evening. Hisaab AI reads them all, matches them to the books,
+        checks each deal against the rules and <b>today's live government market price</b>, then drafts the farmer's
+        payout and a reply in the farmer's own language. Payouts wait for a person to approve them.</p>
+    </div>
+    <div class="hero-stats" id="stats"></div>
+    <button class="hero-close" id="heroClose" title="Hide">×</button>
+  </section>
+
+  <main class="layout">
+    <aside class="panel inbox">
+      <div class="panel-head">
+        <h2>Inbox <span class="sub">WhatsApp · voice · photos · bank exports</span></h2>
+      </div>
+      <div id="messages" class="messages"></div>
+      <form id="composer" class="composer">
+        <div class="composer-title">Simulate an incoming message</div>
+        <div class="row">
+          <input name="from_name" placeholder="Sender name" value="">
+          <input name="from_phone" placeholder="Phone (optional)">
+        </div>
+        <textarea name="text" rows="2" placeholder="Type in Hindi, Marathi, Hinglish or English…"></textarea>
+        <div class="row">
+          <label class="file"><input type="file" name="file" accept="audio/*,image/*,.csv"><span id="fileName">📎 Attach voice / photo / CSV</span></label>
+          <button class="btn" type="submit">Send</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="panel case" id="case">
+      <div class="empty">
+        <div class="empty-icon">📥</div>
+        <h3>Pick a message from the inbox</h3>
+        <p>Press <b>Process</b> to watch the agent read it, understand it, match it to the books, check the rules and
+          draft the payout and reply. Every step shows which SIE model did the work.</p>
+      </div>
+    </section>
+
+    <aside class="panel side">
+      <div class="tabs">
+        <button class="tab active" data-tab="queue">Approvals <span class="count" id="queueCount">0</span></button>
+        <button class="tab" data-tab="lots">Lots</button>
+        <button class="tab" data-tab="parties">Parties</button>
+        <button class="tab" data-tab="outbox">Sent</button>
+        <button class="tab" data-tab="audit">Log</button>
+      </div>
+      <div class="tab-body" id="tabBody"></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    Built for Infer-a-Thon (Superlinked × GeekRoom) · Track 1 · Every model call runs on
+    <a href="https://superlinked.com" target="_blank" rel="noopener">SIE</a> · Prices: Agmarknet via data.gov.in ·
+    Demo data is synthetic.
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

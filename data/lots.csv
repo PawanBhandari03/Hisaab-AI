@@ -1,0 +1,5 @@
+lot_id,farmer_id,commodity,bags,vehicle,arrival_date,net_kg,buyer_id,rate_per_quintal,status
+LOT-0412,F-101,ONION,40,MH12 KT 4471,2026-12-03,,,,arrived
+LOT-0413,F-102,ONION,60,MH14 GH 2210,2026-12-02,3020,B-201,2950,sold
+LOT-0414,F-104,POTATO,25,MH12 RP 0914,2026-12-02,1240,B-203,1650,sold
+LOT-0415,F-105,ONION,30,MH15 AB 3301,2026-12-03,1540,,,weighed
