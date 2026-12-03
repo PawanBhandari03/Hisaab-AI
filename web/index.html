@@ -3,90 +3,162 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hisaab AI · the AI back-office for farm-produce markets</title>
+  <title>Hisaab AI · the back office for India's mandi commission agents</title>
+  <meta name="description" content="Hisaab AI reads WhatsApp voice notes, photos and bank exports in Hindi, Marathi and English, settles every lot, and drafts the farmer's payout for one-tap approval.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">हि</div>
-      <div>
-        <div class="brand-name">Hisaab AI</div>
-        <div class="brand-tag">Every farmer's <i>hisaab</i>, settled right.</div>
-      </div>
+<body class="landing">
+
+<header class="lnav"><div class="container">
+  <a class="logo-row" href="/"><span class="logo">हि</span><span><div class="logo-name">Hisaab AI</div><div class="logo-tag">Settled right.</div></span></a>
+  <nav class="lnav-links"><a href="#how">How it works</a><a href="#catch">Safety</a><a href="#prices">Live prices</a><a href="#models">Models</a><a href="#glossary">Glossary</a></nav>
+  <a class="btn btn-primary" href="/app">Open the agent desk →</a>
+</div></header>
+
+<section class="lhero"><div class="container">
+  <div>
+    <span class="eyebrow">🇮🇳 Agentic business · built on Superlinked SIE</span>
+    <h1>The back office for India's <em>mandi</em> commission agents.</h1>
+    <p class="lead">Farmers send voice notes in Marathi. Buyers send photos of handwritten chits. Banks send CSVs. Hisaab AI reads all of it, settles every lot against the books and today's market price, and drafts the farmer's payout slip and reply in their own language, ready for one tap of approval.</p>
+    <div class="ctas"><a class="btn btn-lg btn-primary" href="/app">Try the live demo</a><a class="btn btn-lg btn-secondary" href="#how">See how it works</a></div>
+    <div class="trust"><span><b>4</b> input types</span><span><b>4</b> languages</span><span><b>10</b> SIE models</span><span><b>0</b> rupees decided by an LLM</span></div>
+  </div>
+  <div class="demo-stack">
+    <div class="phone">
+      <div class="wa-head"><span class="avatar">👨‍🌾</span><div>Ramesh Patil<div class="muted" style="font-size:12px;font-weight:400">Shirur · WhatsApp</div></div></div>
+      <div class="wa-in"><div class="wa-voice">▶ <span class="wave"></span><span class="muted" style="font-size:12px">0:09</span></div>
+        <div class="dev" style="margin-top:6px;font-size:13px;color:var(--ink-2)">“मी रमेश पाटील, शिरूरहून… माझे पैसे कधी मिळणार?”</div></div>
+      <div class="wa-out dev" lang="mr">नमस्कार. आमच्या खात्यात शिरूर येथील एकापेक्षा जास्त रमेश पाटील आहेत. कृपया तुमच्या वडिलांचे नाव सांगा: भाऊसाहेब की दत्तात्रय?</div>
+      <div class="wa-in"><div class="dev">भाऊसाहेब</div></div>
+      <div class="wa-out dev" lang="mr">नमस्कार रमेश पाटील. तुमचा कांदा लॉट LOT-0412 (40 गोणी) अजून विकला गेलेला नाही…</div>
     </div>
-    <div class="ticker" id="ticker">Loading today's market prices…</div>
-    <div class="top-actions">
-      <span class="agent" id="agent"></span>
-      <button class="btn ghost" id="warmBtn" title="Start cold SIE models before a demo">Warm up models</button>
-      <button class="btn" id="runAllBtn">▶ Process inbox</button>
-      <button class="btn ghost" id="resetBtn">Reset demo</button>
+    <div class="card slip-card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>Sanjay Kale · LOT-0413</b><span class="badge b-ready">Ready</span></div>
+      <div class="row"><span>Onion, 3,020 kg @ ₹2,950</span><span>₹89,090</span></div>
+      <div class="row muted"><span>Commission 6%</span><span>− ₹5,345</span></div>
+      <div class="row muted"><span>Labour + weighing</span><span>− ₹900</span></div>
+      <div class="row muted"><span>Advance recovered</span><span>− ₹10,000</span></div>
+      <div class="row net"><span>Net to farmer</span><span>₹72,845</span></div>
     </div>
-  </header>
+  </div>
+</div></section>
 
-  <section class="hero" id="hero">
-    <div class="hero-text">
-      <h1>WhatsApp chaos in. Settled accounts out.</h1>
-      <p>India's farm-produce commission agents get voice notes in Marathi and Hindi, photos of weighbridge slips,
-        handwritten sale chits and bank exports every evening. Hisaab AI reads them all, matches them to the books,
-        checks each deal against the rules and <b>today's live government market price</b>, then drafts the farmer's
-        payout and a reply in the farmer's own language. Payouts wait for a person to approve them.</p>
+<section class="lsection"><div class="container">
+  <div class="lsection-head"><span class="eyebrow">The problem</span><h2>Lakhs of rupees a day, run on WhatsApp and a notebook.</h2>
+    <p>India has thousands of regulated wholesale markets (APMC mandis). In each, commission agents (<i>arhtiyas</i>) sit between thousands of farmers and buyers. Every day they reconcile weights, sale rates, advances and bank credits by hand, and farmers wait days to learn what they will be paid.</p></div>
+  <div class="grid-3">
+    <div class="card feature"><div class="fi">🗣️</div><h3>Messy, multilingual input</h3><p>Voice notes in Marathi, Hinglish texts, nicknames like “Sanju bhau”, photos of weighbridge slips and handwritten sale chits.</p></div>
+    <div class="card feature"><div class="fi">👥</div><h3>Same names everywhere</h3><p>Two “Ramesh Patil”s in one village. Pay the wrong one and the agent loses money and trust. Only the father's name tells them apart.</p></div>
+    <div class="card feature"><div class="fi">💸</div><h3>Money must be exact</h3><p>Commission, labour charges, advance recovery and buyer credit limits: one wrong number in a payout slip is a dispute.</p></div>
+  </div>
+</div></section>
+
+<section class="lsection alt" id="how"><div class="container">
+  <div class="lsection-head"><span class="eyebrow">How it works</span><h2>Six steps, each one visible and checked.</h2>
+    <p>Every message becomes a case. Open any case in the desk and you see exactly what each model read, what it matched, which rules passed and why.</p></div>
+  <div class="flow">
+    <div class="card flow-step"><h4>Read</h4><p>Voice to text, photo to text, bank CSV to rows.</p><span class="model">whisper-large-v3-turbo</span><span class="model">LightOnOCR-3-4B</span></div>
+    <div class="card flow-step"><h4>Understand</h4><p>What does the sender want? Pull out the farmer, crop, bags, weight, rate.</p><span class="model">GLiNER2.5-Decide</span><span class="model">gliner2-large-v1</span></div>
+    <div class="card flow-step"><h4>Match</h4><p>Find the right farmer, buyer and lot, with a confidence score. Ask if unsure.</p><span class="model">Qwen3-Reranker-4B</span><span class="model">bge-m3</span></div>
+    <div class="card flow-step"><h4>Check</h4><p>Plain-Python rules: slip arithmetic, bag weights, buyer credit, live market price.</p><span class="chip">Agmarknet API</span></div>
+    <div class="card flow-step"><h4>Settle</h4><p>Build the payout slip: commission, labour, weighing, advance recovery.</p><span class="chip">deterministic</span></div>
+    <div class="card flow-step"><h4>Reply</h4><p>Draft in the farmer's language, verify the translation, safety-check, wait for approval.</p><span class="model">madlad400 / Hy-MT2</span><span class="model">Qwen3Guard</span></div>
+  </div>
+</div></section>
+
+<section class="lsection" id="catch"><div class="container">
+  <div class="lsection-head"><span class="eyebrow">Safety</span><h2>It catches its own mistakes before a farmer sees them.</h2>
+    <p>Machine translation is good, not perfect. Hisaab AI checks every translated reply: are all the numbers still there? Is the crop still the same crop? Are names spelled the way the farmer spells them? Does it still mean the same thing? If not, it falls back to a reviewed template.</p></div>
+  <div class="catch">
+    <div class="card card-pad" style="display:grid;gap:12px">
+      <div class="muted" style="font-size:12.5px;font-weight:600">ENGLISH DRAFT</div>
+      <div style="font-size:15px">“We have noted your 40 bags of <b>onion</b>.”</div>
+      <div class="attempt rejected"><div><span class="model">madlad400-3b-mt</span> <span class="why">✗ rejected: crop changed (onion → garlic), bags → kg</span></div><div class="txt dev">तुमच्या 40 किलो <u>लसणाची</u> नोंद झाली आहे.</div></div>
+      <div class="attempt rejected"><div><span class="model">Hy-MT2-1.8B</span> <span class="why">✗ rejected: crop left in English (“ऑनियन”)</span></div><div class="txt dev">तुमच्या 40 बॅग <u>ऑनियनची</u> नोंद झाली आहे.</div></div>
+      <div class="attempt"><div><span class="chip">reviewed template</span> <span class="ok">✓ accepted</span></div><div class="txt dev">तुमच्या 40 गोणी कांद्याची नोंद झाली आहे.</div></div>
+      <div class="muted" style="font-size:12px">Failure types seen in our own test runs, shortened for this page.</div>
     </div>
-    <div class="hero-stats" id="stats"></div>
-    <button class="hero-close" id="heroClose" title="Hide">×</button>
-  </section>
+    <div class="grid-3" style="grid-template-columns:1fr">
+      <div class="card feature"><div class="fi">🔢</div><h3>Money stays in Python</h3><p>No language model ever computes or changes a rupee. Every number the models read is checked against the original message.</p></div>
+      <div class="card feature"><div class="fi">✋</div><h3>Human approval, always</h3><p>Nothing updates the books or reaches a farmer until the commission agent taps Approve. Sales far from today's market price are held.</p></div>
+      <div class="card feature"><div class="fi">🛡️</div><h3>Guard model on every reply</h3><p>Qwen3Guard screens each reply before it can be sent; anything flagged is shown to the approver.</p></div>
+    </div>
+  </div>
+</div></section>
 
-  <main class="layout">
-    <aside class="panel inbox">
-      <div class="panel-head">
-        <h2>Inbox <span class="sub">WhatsApp · voice · photos · bank exports</span></h2>
-      </div>
-      <div id="messages" class="messages"></div>
-      <form id="composer" class="composer">
-        <div class="composer-title">Simulate an incoming message</div>
-        <div class="row">
-          <input name="from_name" placeholder="Sender name" value="">
-          <input name="from_phone" placeholder="Phone (optional)">
-        </div>
-        <textarea name="text" rows="2" placeholder="Type in Hindi, Marathi, Hinglish or English…"></textarea>
-        <div class="row">
-          <label class="file"><input type="file" name="file" accept="audio/*,image/*,.csv"><span id="fileName">📎 Attach voice / photo / CSV</span></label>
-          <button class="btn" type="submit">Send</button>
-        </div>
-      </form>
-    </aside>
+<section class="lsection alt" id="prices"><div class="container">
+  <div class="lsection-head"><span class="eyebrow">Live data</span><h2>Today's prices, straight from the government.</h2>
+    <p>Median modal price per quintal (100 kg) across Pune, Ahmednagar and Nashik markets, from Agmarknet on data.gov.in. The agent uses these to hold suspicious sales.</p></div>
+  <div class="lprices" id="lprices"><div class="card lprice"><div class="k">Loading…</div></div></div>
+  <div style="margin-top:24px"><a href="/prices">See every market →</a></div>
+</div></section>
 
-    <section class="panel case" id="case">
-      <div class="empty">
-        <div class="empty-icon">📥</div>
-        <h3>Pick a message from the inbox</h3>
-        <p>Press <b>Process</b> to watch the agent read it, understand it, match it to the books, check the rules and
-          draft the payout and reply. Every step shows which SIE model did the work.</p>
-      </div>
-    </section>
+<section class="lsection" id="models"><div class="container">
+  <div class="lsection-head"><span class="eyebrow">Under the hood</span><h2>Ten specialised models, one inference engine.</h2>
+    <p>Every model runs on Superlinked's SIE. Small, specialised models do the reading and matching; a large model is used only where it is needed, and its output is always verified.</p></div>
+  <div class="grid-4">
+    <div class="card feature"><span class="model">whisper-large-v3-turbo</span><p>Marathi and Hindi voice notes to text.</p></div>
+    <div class="card feature"><span class="model">LightOnOCR-3-4B</span><p>Weighbridge slips and sale chits to text.</p></div>
+    <div class="card feature"><span class="model">GLiNER2.5-Decide</span><p>What does the sender want? With probabilities.</p></div>
+    <div class="card feature"><span class="model">gliner2-large-v1</span><p>Typed fields: names, bags, weights, rates.</p></div>
+    <div class="card feature"><span class="model">Qwen3-Reranker-4B</span><p>Which farmer or buyer is this, really?</p></div>
+    <div class="card feature"><span class="model">bge-m3</span><p>Multilingual crop names to one commodity code.</p></div>
+    <div class="card feature"><span class="model">madlad400-3b-mt · Hy-MT2-1.8B</span><p>Replies in Marathi and Hindi.</p></div>
+    <div class="card feature"><span class="model">Qwen3Guard-Gen-4B · Qwen3.8-27B</span><p>Safety check, meaning check and hard reading.</p></div>
+  </div>
+</div></section>
 
-    <aside class="panel side">
-      <div class="tabs">
-        <button class="tab active" data-tab="queue">Approvals <span class="count" id="queueCount">0</span></button>
-        <button class="tab" data-tab="lots">Lots</button>
-        <button class="tab" data-tab="parties">Parties</button>
-        <button class="tab" data-tab="outbox">Sent</button>
-        <button class="tab" data-tab="audit">Log</button>
-      </div>
-      <div class="tab-body" id="tabBody"></div>
-    </aside>
-  </main>
+<section class="lsection alt"><div class="container">
+  <div class="lsection-head"><span class="eyebrow">Why it's different</span><h2>Mandi software records. Hisaab AI reads, settles and replies.</h2></div>
+  <div class="card compare" style="overflow-x:auto"><table class="table">
+    <tr><th></th><th>Mandi ERP apps</th><th>Digital ledger apps</th><th>Hisaab AI</th></tr>
+    <tr><td>Reads WhatsApp voice notes and photos</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+    <tr><td>Marathi / Hindi / Hinglish in, same language out</td><td class="no">UI only</td><td class="no">UI only</td><td class="yes">✓</td></tr>
+    <tr><td>Tells same-name farmers apart, asks when unsure</td><td class="no">manual</td><td class="no">manual</td><td class="yes">✓</td></tr>
+    <tr><td>Checks sale rate against live market prices</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+    <tr><td>Drafts payout slip + reply for one-tap approval</td><td class="no">manual entry</td><td class="no">manual entry</td><td class="yes">✓</td></tr>
+  </table></div>
+</div></section>
 
-  <footer class="foot">
-    Built for Infer-a-Thon (Superlinked × GeekRoom) · Track 1 · Every model call runs on
-    <a href="https://superlinked.com" target="_blank" rel="noopener">SIE</a> · Prices: Agmarknet via data.gov.in ·
-    Demo data is synthetic.
-  </footer>
+<section class="lsection" id="glossary"><div class="container">
+  <div class="lsection-head"><span class="eyebrow">Glossary</span><h2>The words, for readers outside India.</h2></div>
+  <div class="grid-3">
+    <div class="card feature"><h3>Mandi / APMC</h3><p>A regulated wholesale market where farmers sell produce to traders.</p></div>
+    <div class="card feature"><h3>Arhtiya (commission agent)</h3><p>The middleman who sells a farmer's lot, takes a commission and pays the farmer. Our user.</p></div>
+    <div class="card feature"><h3>Patti (payout slip)</h3><p>The settlement slip: sale value minus commission, labour and advance.</p></div>
+    <div class="card feature"><h3>Hisaab</h3><p>Hindi for “the accounts”, or settling up.</p></div>
+    <div class="card feature"><h3>Quintal</h3><p>100 kg. Mandi prices are quoted in rupees per quintal.</p></div>
+    <div class="card feature"><h3>Hamali</h3><p>Loading and unloading labour, charged per bag.</p></div>
+  </div>
+</div></section>
 
-  <div class="toast" id="toast"></div>
-  <script src="/static/app.js"></script>
+<section class="lsection" style="padding-top:0"><div class="container">
+  <div class="lcta"><div><h2>See a full day's inbox settled.</h2><p>Six real-looking messages: voice, text, photos and a bank export. Process them, then approve.</p></div>
+    <a class="btn btn-lg btn-accent" href="/app">Open the agent desk →</a></div>
+</div></section>
+
+<footer class="lfoot"><div class="container">
+  <span>Hisaab AI · Infer-a-Thon 2026, Track 1 · MIT licence</span>
+  <span>Market data: Agmarknet via data.gov.in · Models: Superlinked SIE</span>
+</div></footer>
+
+<script>
+  document.querySelector(".wave").innerHTML = [6,12,18,10,20,14,8,16,22,12,6,14,18,10,8,12,16,6].map((h) => `<i style="height:${h}px"></i>`).join("");
+  (async () => {
+    const crops = ["Onion", "Potato", "Tomato", "Garlic", "Soyabean"];
+    const cards = await Promise.all(crops.map(async (c) => {
+      try {
+        const r = await (await fetch(`/api/prices/${c}`)).json();
+        if (!r.available) return "";
+        const v = "₹" + Math.round(r.median_modal).toLocaleString("en-IN");
+        return `<a class="card lprice" href="/prices#${c}" style="color:inherit;text-decoration:none"><div class="k">${c}</div><div class="v">${v}</div><div class="d">per quintal · ${r.markets.length} markets · ${r.date}</div></a>`;
+      } catch { return ""; }
+    }));
+    document.getElementById("lprices").innerHTML = cards.join("") || '<div class="card lprice"><div class="k">Prices unavailable right now</div></div>';
+  })();
+</script>
 </body>
 </html>

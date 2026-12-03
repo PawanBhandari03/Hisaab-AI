@@ -24,9 +24,16 @@ app = FastAPI(title="Hisaab AI")
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(WEB / "index.html")
+PAGES = {"/": "index.html", "/app": "app.html", "/approvals": "approvals.html", "/ledger": "ledger.html",
+         "/prices": "prices.html", "/activity": "activity.html"}
+
+
+def _page(name: str):
+    return lambda: FileResponse(WEB / name)
+
+
+for _route, _name in PAGES.items():
+    app.add_api_route(_route, _page(_name), methods=["GET"], include_in_schema=False)
 
 
 @app.get("/media/{name}")
@@ -50,6 +57,7 @@ def _summary(state: dict[str, Any]) -> dict[str, Any]:
                                "summary": case["decision"]["summary"] if case else ""})
     pending = [c for c in cases.values() if c["approval"]["state"] == "pending" and c["decision"]["status"] == "ready"]
     return {"messages": messages, "lots": state["lots"], "farmers": state["farmers"], "buyers": state["buyers"],
+            "commodities": state["commodities"],
             "outbox": state["outbox"][::-1], "audit": state["audit"][::-1][:200],
             "queue": [{"id": c["id"], "summary": c["decision"]["summary"], "action": c["decision"]["action"],
                        "money": bool(c.get("reply") and c["reply"].get("money")) or c["decision"]["action"] in

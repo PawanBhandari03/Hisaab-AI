@@ -52,7 +52,18 @@ message (text / voice / photo / PDF / CSV)
 ```
 
 - **Backend:** Python 3.12, FastAPI, `sie-sdk`.
-- **Frontend:** a single-page web app served by the backend: a WhatsApp-style inbox, a case view (what was read, the matches, the rules, the payout slip, the reply) and an approval queue.
+- **Frontend:** a multi-page web app served by the backend (plain HTML, CSS and JavaScript, no build step). One design system (`web/style.css`) and one shared shell (`web/common.js`) are used on every page:
+
+  | Page | File | What it shows |
+  |---|---|---|
+  | `/` | `index.html` | Landing page: the problem, how it works, the safety story, live prices, models, comparison, glossary |
+  | `/app` | `app.html` + `workspace.js` | Inbox with filters; each case as a step-by-step timeline (read → understand → match → checks → patti → reply), plus the model-call trace and the JSON |
+  | `/approvals` | `approvals.html` + `approvals.js` | The approval queue with amounts and the exact reply; cases that need a person |
+  | `/ledger` | `ledger.html` + `ledger.js` | Lots, farmers (advances) and buyers (credit used) |
+  | `/prices` | `prices.html` + `prices.js` | Agmarknet range-and-dot chart per market, hold band, table view |
+  | `/activity` | `activity.html` + `activity.js` | Replies sent and the audit log |
+
+  How to click through it: see [walkthrough.md](walkthrough.md).
 - **Data:** synthetic but realistic farmers, buyers, lots and advances (`data/`), plus live Agmarknet prices via data.gov.in, cached with the fetch time.
 - **Caching:** every SIE response is cached on disk by model and input, so re-runs and demo recordings don't spend credits.
 - **Secrets:** `.env` only (git-ignored). Keys never reach the browser.
@@ -86,11 +97,30 @@ message (text / voice / photo / PDF / CSV)
 
 - **Dec 3:** Read the problem statements and chose Track 1. Researched existing products (MandiGrow, Digital Bahi, ZöTok, farmer chatbots) and picked the commission-agent angle, which no one we found is building with AI. Set up the repo, `.env`, and a Python 3.12 environment with `sie-sdk`. Tested SIE models (table above) and generated a synthetic weighbridge slip (`scripts/make_slip.py`).
 
+- **Dec 3 (later):** Built the full agent: ingest, understand, match, rules, patti, reply and pipeline modules, with six demo messages (M-01 to M-06) and a FastAPI backend.
+  - What testing fixed:
+    - **Translation.** The replies kept failing in different ways. madlad turned *onion* into *garlic*, *bags* into *kg* and *Kale* into *कल*. Hy-MT2 left *onion* in English. The translation source now uses local-script names and crop words. Each attempt is checked (numbers, crop, names, script and English words left over) and then given an LLM meaning check, with a reviewed template as the last fallback.
+    - **Matching.** A similar first name could pass as a match (Suresh for Ramesh), so a first-name filter was added.
+    - **Guard.** Qwen3Guard is now run in response-moderation mode: *Controversial* means a person must review the reply, not that it is blocked.
+    - **Robustness.** A gliner2 server error no longer stops a case. For Devanagari text, the LLM's intent wins when it disagrees with the intent model.
+    - **Prices.** An Agmarknet record of ₹10 per quintal skewed the price range, so the range now uses the 10th to 90th percentile.
+  - Verified results:
+
+    | Case | Result |
+    |---|---|
+    | M-01 | Ready: ₹72,845 to Sanjay Kale |
+    | M-02 | Question: which Ramesh Patil? |
+    | M-03 | Ready: weight recorded |
+    | M-04 | Held: price 52% below median, and the buyer is over the credit limit |
+    | M-05 | 3 of 4 bank credits matched |
+    | M-06 | Ready: live-price reply |
+
+- **Dec 3 (evening):** Redesigned the web app as six pages with a landing page and a shared design system (one spacing scale, so the spacing is the same on every page). Added the step-by-step case timeline, the approvals queue with KPIs, the ledger tabs, the market-price chart and the activity page. Wrote `walkthrough.md`.
+
 ## 7. Next steps
 
-1. Synthetic ledger data and the five demo cases as fixtures, with expected results.
-2. The command-line pipeline that makes those cases pass (`scripts/selfcheck.py`).
-3. The FastAPI backend and the web app.
-4. Real voice notes (Hindi, Marathi) and a handwritten note recorded by Pawan.
-5. A measured number for the demo: name-match accuracy with and without the reranker.
-6. Demo video, README polish, submission.
+1. `scripts/selfcheck.py`: assert the expected result of every demo case (the README "Proof").
+2. Real voice notes (Hindi, Marathi) and a handwritten note recorded by Pawan, replacing the synthetic M-02 and adding a Hindi arrival.
+3. A measured number for the demo: name-match accuracy with and without the reranker.
+4. Public deployment with a demo mode, so visitors don't spend SIE credits.
+5. Demo video, README polish, submission (deadline Dec 7).
