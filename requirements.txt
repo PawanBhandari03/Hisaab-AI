@@ -1,0 +1,9 @@
+sie-sdk>=0.11.1
+python-dotenv>=1.0
+pyyaml>=6.0
+pillow>=11.0
+requests>=2.32
+fastapi>=0.115
+uvicorn>=0.32
+python-multipart>=0.0.12
+numpy>=1.26
