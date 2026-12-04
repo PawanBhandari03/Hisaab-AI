@@ -34,7 +34,7 @@ function qcard(c, m, { actions = true } = {}) {
     </div>
     <div class="qamount">
       ${amt ? `<div class="v">${amt[0]}</div><div class="k">${amt[1]}</div>` : ""}
-      <div class="qacts">${actions ? `<a class="btn btn-sm btn-ghost" href="/app#${esc(c.message_id)}">Details</a><button class="btn btn-sm btn-danger" data-reject="${esc(c.id)}">Reject</button><button class="btn btn-sm btn-primary" data-approve="${esc(c.id)}">✓ Approve</button>`
+      <div class="qacts">${actions ? `<a class="btn btn-sm btn-ghost" href="/app#${esc(c.message_id)}">Details</a><button class="btn btn-sm btn-danger" data-reject="${esc(c.id)}">Reject</button><button class="btn btn-sm btn-primary" data-approve="${esc(c.id)}">${icon("check")}Approve</button>`
         : `<a class="btn btn-sm btn-secondary" href="/app#${esc(c.message_id)}">Open case</a>`}</div>
     </div></div>`;
 }
@@ -59,7 +59,7 @@ async function load() {
     </div>
     <section class="queue">
       <h2 style="font-size:16px">Ready to approve</h2>
-      ${pending.map((c) => qcard(c, byMsg[c.message_id])).join("") || `<div class="card empty-state"><div class="big">🎉</div><div>Nothing waiting. Process messages in the <a href="/app">Workspace</a>.</div></div>`}
+      ${pending.map((c) => qcard(c, byMsg[c.message_id])).join("") || `<div class="card empty-state"><div class="big">${icon("approve")}</div><div>Nothing waiting. Process messages in the <a href="/app">Workspace</a>.</div></div>`}
     </section>
     ${attention.length ? `<section class="queue"><h2 style="font-size:16px">Needs a person to look</h2>${attention.map((c) => qcard(c, byMsg[c.message_id], { actions: false })).join("")}</section>` : ""}
     ${decided.length ? `<section class="queue"><h2 style="font-size:16px">Decided</h2>${decided.map((c) => qcard(c, byMsg[c.message_id], { actions: false })).join("")}</section>` : ""}`;

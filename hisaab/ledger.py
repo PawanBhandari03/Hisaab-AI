@@ -2,16 +2,25 @@
 
 from __future__ import annotations
 
+import contextvars
 import csv
 import json
 import threading
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from .config import DATA, RUNTIME
 
 STATE_PATH = RUNTIME / "state.json"
 _lock = threading.RLock()
+# In demo mode every visitor gets their own copy of the books, keyed by a session cookie (see app.py).
+SESSION: contextvars.ContextVar[str | None] = contextvars.ContextVar("session", default=None)
+
+
+def state_path() -> Path:
+    session = SESSION.get()
+    return RUNTIME / "sessions" / f"{session}.json" if session else STATE_PATH
 
 
 def _csv(name: str) -> list[dict[str, str]]:
@@ -59,17 +68,19 @@ def now() -> str:
 
 def load() -> dict[str, Any]:
     with _lock:
-        if not STATE_PATH.exists():
+        path = state_path()
+        if not path.exists():
             save(seed_state())
-        return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
 
 
 def save(state: dict[str, Any]) -> None:
     with _lock:
-        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        tmp = STATE_PATH.with_suffix(".tmp")
+        path = state_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-        tmp.replace(STATE_PATH)
+        tmp.replace(path)
 
 
 def reset() -> dict[str, Any]:

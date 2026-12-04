@@ -1,9 +1,9 @@
 # Hisaab AI: the AI back-office for India's farm-produce markets
 
 - **Workflow:** In India's wholesale crop markets (*mandis*), commission agents (*arhtiyas*) sell farmers' produce to buyers and settle up with the farmer, deducting commission, labour, fees and any advance. Today a clerk retypes WhatsApp voice notes, weighbridge slips, handwritten sale notes and bank exports into a ledger or app by hand, every evening.
-- **Input:** WhatsApp-style messages: Hindi and Marathi voice notes, Hinglish and Devanagari texts, photos of printed weighbridge slips and handwritten sale notes, PDF bills and UPI or bank CSV exports.
+- **Input:** WhatsApp-style messages: Hindi and Marathi voice notes, Hinglish and Devanagari texts, photos of printed weighbridge slips and handwritten sale notes, and UPI or bank CSV exports.
 - **Action:** Hisaab AI reads each message and turns it into typed records (farmer, crop, bags, kg, ₹/quintal). It matches messy names to the farmer and buyer ledger and checks the deal against the agent's rules and **today's live government market price** (Agmarknet). Then it drafts the farmer's payout slip and a reply in the farmer's own language. Payouts wait for human approval; unclear cases become questions.
-- **Proof:** `python scripts/selfcheck.py` runs the demo cases end to end and checks each status, amount and reply against the expected result. Every payout is computed in code, never by an LLM. Every outgoing message is checked by an SIE guard model and by a check that its numbers match the payout slip.
+- **Proof:** `python scripts/selfcheck.py` runs all six demo messages through the real agent and asserts 27 results: statuses, the ₹72,845 payout, the held sale, the matched payments and the ledger afterwards (27/27 pass). `python scripts/eval_matching.py` measures farmer matching on a 50-farmer roster with same-name collisions: on an unseen set Hisaab AI picks the right farmer or rightly asks **100%** of the time with **0 wrong payments**, where the reranker alone would pay the wrong farmer 26% of the time. Every payout is computed in code, never by an LLM. Every outgoing message is checked by an SIE guard model and by a check that its numbers match the payout slip.
 
 > Superlinked has permission to republish this project as an example.
 
@@ -33,6 +33,33 @@ uv pip install --python .venv -r requirements.txt
 cp .env.example .env   # add SIE_API_KEY, optional GEMINI_API_KEY and DATA_GOV_IN_KEY
 python -m hisaab.app   # then open http://localhost:8000
 ```
+
+A guided tour of the website is in [walkthrough.md](walkthrough.md).
+
+### Checks
+
+```bash
+python scripts/selfcheck.py                 # 27 assertions over the six demo messages
+python scripts/eval_matching.py             # farmer matching, the set used while building
+python scripts/eval_matching.py --seed 21   # farmer matching, a fresh unseen set
+```
+
+| Farmer matching (50 farmers, 125 messy queries each) | Built-on set: right / wrong farmer | Unseen set: right / wrong farmer |
+|---|---|---|
+| **Hisaab AI**: reranker + name, village and father checks + spelling tie-break | **98% / 0%** | **100% / 0%** |
+| Same rules, fuzzy string match instead of the reranker | 84% / 2% | 90% / 0% |
+| Reranker alone, always take the top farmer | 85% / 15% | 74% / 26% |
+
+"Right" means it picked the right farmer, or asked when several farmers fit. The queries include Devanagari script, "Ramesh bhau"-style nicknames, WhatsApp spellings (Patel/Patil, Powar/Pawar) and father's names.
+
+### Public demo mode
+
+Set `DEMO_MODE=1` when hosting it publicly:
+
+- Each visitor gets their own copy of the demo books.
+- The six demo cases are answered from saved model replies (`data/sie_cache/`, rebuilt by `scripts/build_demo_cache.py`).
+- Visitors share a small daily budget of live model calls (`DEMO_LIVE_CALLS_PER_DAY`, default 300).
+- Uploading new messages needs `DEMO_PASSCODE`.
 
 ## License
 

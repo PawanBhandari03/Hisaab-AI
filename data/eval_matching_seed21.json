@@ -1,0 +1,44 @@
+{
+ "farmers": 50,
+ "queries": 125,
+ "should_ask": 32,
+ "results": {
+  "Hisaab AI (reranker + rules)": {
+   "right": 125,
+   "asked unnecessarily": 0,
+   "WRONG FARMER": 0
+  },
+  "Same rules, fuzzy string match": {
+   "right": 113,
+   "asked unnecessarily": 12,
+   "WRONG FARMER": 0
+  },
+  "Reranker alone, no rules": {
+   "right": 93,
+   "asked unnecessarily": 0,
+   "WRONG FARMER": 32
+  }
+ },
+ "hisaab_by_form": {
+  "Latin name + village": {
+   "right": 25,
+   "total": 25
+  },
+  "Devanagari + 'from village'": {
+   "right": 25,
+   "total": 25
+  },
+  "first name + 'bhau', no surname": {
+   "right": 25,
+   "total": 25
+  },
+  "WhatsApp spelling": {
+   "right": 25,
+   "total": 25
+  },
+  "name + father's name": {
+   "right": 25,
+   "total": 25
+  }
+ }
+}

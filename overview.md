@@ -117,10 +117,29 @@ message (text / voice / photo / PDF / CSV)
 
 - **Dec 3 (evening):** Redesigned the web app as six pages with a landing page and a shared design system (one spacing scale, so the spacing is the same on every page). Added the step-by-step case timeline, the approvals queue with KPIs, the ledger tabs, the market-price chart and the activity page. Wrote `walkthrough.md`.
 
+- **Dec 4:**
+  - **Self-check.** `scripts/selfcheck.py` runs the six demo messages on an in-memory ledger, approving in order, and asserts 27 results. All 27 pass.
+  - **Measured farmer matching.** `scripts/eval_matching.py` uses a 50-farmer synthetic roster with real-world collisions and 125 messy queries per run (Devanagari, nicknames, WhatsApp spellings, father's names).
+    - The first run found the agent was safe (0 wrong payments) but asked too often (35%). The reranker scores every "Anil … from Yeola" near 1.0, so the surname never broke the tie.
+    - Added a spelling tie-break that ignores words of respect such as *bhau* and *ji*. It picks a farmer only when one name is clearly closer to what was written. Identical names, like the two Ramesh Patils, still ask.
+    - Results on the set used while building: 98% right and 0% wrong.
+    - Results on a fresh, unseen set (`--seed 21`): 100% right and 0% wrong. For comparison, the reranker alone pays the wrong farmer 26% of the time, and fuzzy string matching gets 90% right.
+  - **Public demo mode** (`DEMO_MODE=1`):
+    - per-visitor books, using a cookie;
+    - saved SIE replies for the demo flows (`data/sie_cache/`, 49 replies, 60 KB);
+    - a shared daily budget of live calls, so replies that quote today's prices still work;
+    - a passcode for uploads and warm-up.
+
+    Tested on a second port with an empty cache, using two simulated visitors.
+  - **Visual pass.**
+    - One line-icon set replaces the emojis.
+    - Light sidebar and neutral grey palette.
+    - Initials avatars with a channel badge.
+    - Decision and check cards with coloured edges.
+  - **README corrected.** PDF input is not supported, so it was removed from the Input line.
+
 ## 7. Next steps
 
-1. `scripts/selfcheck.py`: assert the expected result of every demo case (the README "Proof").
-2. Real voice notes (Hindi, Marathi) and a handwritten note recorded by Pawan, replacing the synthetic M-02 and adding a Hindi arrival.
-3. A measured number for the demo: name-match accuracy with and without the reranker.
-4. Public deployment with a demo mode, so visitors don't spend SIE credits.
-5. Demo video, README polish, submission (deadline Dec 7).
+1. Real voice notes (Hindi, Marathi) and a handwritten note recorded by Pawan, replacing the synthetic M-02 and the generated M-04 chit, and adding a Hindi arrival (M-07).
+2. Public deployment (Hugging Face Spaces suggested), waiting for Pawan's decision and account.
+3. Demo video (Dec 6), README polish, submission (deadline Dec 7).

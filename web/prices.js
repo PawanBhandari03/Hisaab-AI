@@ -76,7 +76,7 @@ async function load() {
   try { r = await api(`/api/prices/${crop}`); } catch (e) { r = { available: false, error: e.message }; }
   if (!r.available) {
     main.innerHTML = `<div class="seg">${CROPS.map((c) => `<button class="filter ${c === crop ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}</div>
-      <div class="card empty-state"><div class="big">📭</div><div>No ${crop} prices reported in Maharashtra today.</div></div>`;
+      <div class="card empty-state"><div class="big">${icon("trend")}</div><div>No ${crop} prices reported in Maharashtra today.</div></div>`;
     return wireCrops();
   }
   const low = r.median_modal * rules.low, high = r.median_modal * rules.high;

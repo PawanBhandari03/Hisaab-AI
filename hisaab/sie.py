@@ -12,9 +12,36 @@ from typing import Any
 from sie_sdk import SIEClient
 from sie_sdk.types import Item
 
-from .config import CACHE, env
+from .config import CACHE, DATA, env
 
 WAIT_S = 900
+# Saved replies for the demo cases, shipped with the repo so a public demo costs no credits.
+SEED_CACHE = DATA / "sie_cache"
+USED: set[str] = set()  # cache keys touched in this process (scripts/build_demo_cache.py)
+# Demo mode: live calls are allowed only with the passcode. BLOCKED collects calls refused during one case.
+LIVE: contextvars.ContextVar[bool] = contextvars.ContextVar("live", default=True)
+BLOCKED: contextvars.ContextVar[list[str] | None] = contextvars.ContextVar("blocked", default=None)
+
+
+class LiveCallBlocked(RuntimeError):
+    pass
+
+
+# Without the passcode, demo visitors share a small daily budget of live calls (e.g. a reply that quotes
+# today's prices needs a fresh translation). Saved replies never count. DEMO_LIVE_CALLS_PER_DAY=0 turns it off.
+_budget = {"day": "", "used": 0}
+
+
+def _spend_budget() -> bool:
+    limit = int(env("DEMO_LIVE_CALLS_PER_DAY") or 300)
+    today = time.strftime("%Y-%m-%d")
+    with _lock:
+        if _budget["day"] != today:
+            _budget.update(day=today, used=0)
+        if _budget["used"] >= limit:
+            return False
+        _budget["used"] += 1
+        return True
 _client: SIEClient | None = None
 _lock = threading.Lock()
 _trace: contextvars.ContextVar[list[dict[str, Any]] | None] = contextvars.ContextVar("trace", default=None)
@@ -80,10 +107,19 @@ def cached_call(kind: str, model: str, purpose: str, args: dict[str, Any], work)
     key = _digest({"kind": kind, "model": model, "args": args})
     path = CACHE / "sie" / f"{key}.json"
     started = time.time()
-    if path.exists():
-        reply = json.loads(path.read_text(encoding="utf-8"))
-        _record({"model": model, "kind": kind, "purpose": purpose, "secs": 0.0, "cached": True, "credits": 0})
-        return reply
+    USED.add(key)
+    for saved in (path, SEED_CACHE / f"{key}.json"):
+        if saved.exists():
+            reply = json.loads(saved.read_text(encoding="utf-8"))
+            _record({"model": model, "kind": kind, "purpose": purpose, "secs": 0.0, "cached": True, "credits": 0})
+            return reply
+    if not LIVE.get() and not _spend_budget():
+        blocked = BLOCKED.get()
+        if blocked is not None:
+            blocked.append(model)
+        _record({"model": model, "kind": kind, "purpose": purpose, "secs": 0.0, "cached": False,
+                 "error": "live model calls need the demo passcode"})
+        raise LiveCallBlocked(f"{model} has no saved reply for this input; live calls need the demo passcode")
     try:
         reply = plain(work())
     except Exception as error:

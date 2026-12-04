@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 INBOX = DATA / "inbox"
 RUNTIME = ROOT / "runtime"
-CACHE = ROOT / ".cache"
-
 load_dotenv(ROOT / ".env")
+
+CACHE = Path(os.environ.get("HISAAB_CACHE") or ROOT / ".cache")
 
 
 def env(name: str) -> str:

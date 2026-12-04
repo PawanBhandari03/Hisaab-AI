@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import hmac
+import re
 import threading
 import uuid
+from http.cookies import SimpleCookie
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import ingest, ledger, pipeline, sie
-from .config import INBOX, ROOT, RUNTIME, model
+from .config import INBOX, ROOT, RUNTIME, env, model, rules
 from .prices import reference_price
 
 WEB = ROOT / "web"
@@ -20,7 +24,47 @@ UPLOADS = RUNTIME / "uploads"
 MAX_UPLOAD = 20 * 1024 * 1024
 _work = threading.Lock()  # one case at a time keeps the books consistent
 
+DEMO = env("DEMO_MODE") == "1"
+PASSCODE = env("DEMO_PASSCODE")
+SESSION_RE = re.compile(r"[0-9a-f]{32}")
+
+
+class DemoMode:
+    """Public demo: each visitor gets their own books (cookie), and live SIE calls need the passcode."""
+
+    def __init__(self, inner: Any) -> None:
+        self.inner = inner
+
+    async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
+        if scope["type"] != "http" or not DEMO:
+            return await self.inner(scope, receive, send)
+        headers = {k.decode().lower(): v.decode() for k, v in scope["headers"]}
+        jar = SimpleCookie(headers.get("cookie", ""))
+        cookies = {k: m.value for k, m in jar.items()}
+        session = cookies.get("hisaab_session", "")
+        fresh = not SESSION_RE.fullmatch(session)
+        if fresh:
+            session = uuid.uuid4().hex
+        given = unquote(headers.get("x-passcode") or cookies.get("hisaab_pass", ""))
+        ledger.SESSION.set(session)
+        sie.LIVE.set(bool(PASSCODE) and hmac.compare_digest(given.encode(), PASSCODE.encode()))
+
+        async def send_with_cookie(message: dict) -> None:
+            if fresh and message["type"] == "http.response.start":
+                message.setdefault("headers", []).append(
+                    (b"set-cookie", f"hisaab_session={session}; Path=/; Max-Age=604800; SameSite=Lax; HttpOnly".encode()))
+            await send(message)
+
+        await self.inner(scope, receive, send_with_cookie)
+
+
+def _need_live() -> None:
+    if not sie.LIVE.get():
+        raise HTTPException(401, "passcode: this needs live AI models. Enter the demo passcode to continue.")
+
+
 app = FastAPI(title="Hisaab AI")
+app.add_middleware(DemoMode)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
@@ -62,7 +106,7 @@ def _summary(state: dict[str, Any]) -> dict[str, Any]:
             "queue": [{"id": c["id"], "summary": c["decision"]["summary"], "action": c["decision"]["action"],
                        "money": bool(c.get("reply") and c["reply"].get("money")) or c["decision"]["action"] in
                        ("payout", "record_sale", "apply_payments")} for c in pending],
-            "agent": __import__("hisaab.config", fromlist=["rules"]).rules()["agent"]}
+            "agent": rules()["agent"], "mode": {"demo": DEMO, "live": sie.LIVE.get()}}
 
 
 @app.get("/api/state")
@@ -87,7 +131,15 @@ def _process(message_id: str, overrides: dict[str, Any] | None = None) -> dict[s
         old = state["cases"].get(f"C-{message_id}")
         if old and old["approval"]["state"] == "approved":
             raise HTTPException(409, "this case is already approved")
-        case = pipeline.process(state, message, overrides)
+        blocked: list[str] = []
+        token = sie.BLOCKED.set(blocked)
+        try:
+            case = pipeline.process(state, message, overrides)
+        finally:
+            sie.BLOCKED.reset(token)
+        if blocked:  # don't keep a case built from refused calls; ask for the passcode instead
+            raise HTTPException(401, "passcode: this message needs live AI models (no saved result for it). "
+                                     "Enter the demo passcode to run them.")
         case["id"] = f"C-{message_id}"
         state["cases"][case["id"]] = case
         ledger.audit(state, "agent", "processed", f"{message_id} → {case['decision']['status']}: "
@@ -146,6 +198,7 @@ def reject(case_id: str, note: str = Form(""), by: str = Form("agent")) -> dict[
 @app.post("/api/messages")
 async def new_message(text: str = Form(""), from_name: str = Form("Unknown sender"), from_phone: str = Form(""),
                       file: UploadFile | None = File(None)) -> dict[str, Any]:
+    _need_live()
     name = None
     if file and file.filename:
         suffix = Path(file.filename).suffix.lower()
@@ -190,6 +243,7 @@ _warm: dict[str, Any] = {"running": False, "done": []}
 @app.post("/api/warmup")
 def warmup() -> dict[str, Any]:
     """Cold SIE models can take a minute to start; touch each one before a demo."""
+    _need_live()
     if _warm["running"]:
         return _warm
 

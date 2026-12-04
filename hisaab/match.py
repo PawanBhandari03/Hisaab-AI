@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from difflib import SequenceMatcher
 from typing import Any
 
 from . import sie
@@ -12,7 +13,8 @@ from .textutil import squash
 
 FARMER_INSTRUCTION = ("Given how a farmer named himself in a message (name, nickname, village, maybe in Marathi or "
                       "Hindi script), score whether this ledger entry is the same farmer.")
-BUYER_INSTRUCTION = "Given a payer or buyer name from a bank narration or note, score whether it is this trading company."
+SPELLING_MIN, SPELLING_GAP = 0.75, 0.10  # tie-break only on a clear spelling lead
+BUYER_INSTRUCTION ="Given a payer or buyer name from a bank narration or note, score whether it is this trading company."
 
 
 def farmer_doc(f: dict[str, Any]) -> str:
@@ -29,6 +31,22 @@ def _mentions(text: str, *names: str) -> bool:
 def _first_names(f: dict[str, Any]) -> set[str]:
     names = [f["name"], f["name_local"], *f["nicknames"]]
     return {squash(n).split()[0] for n in names if squash(n)}
+
+
+HONORIFICS = {"bhau", "bhai", "ji", "jee", "saheb", "sahab", "seth", "sheth", "shet", "rao", "dada", "anna", "tai",
+              "bai", "kaka", "mama", "भाऊ", "भाई", "जी", "साहेब", "साहब", "शेठ", "सेठ", "राव", "दादा", "अण्णा", "ताई",
+              "बाई", "काका", "मामा"}
+
+
+def _bare(name: str) -> str:
+    """The name without words of respect: 'Mahesh bhau' → 'mahesh'."""
+    return " ".join(w for w in squash(name).split() if w not in HONORIFICS)
+
+
+def _spelling(name: str, f: dict[str, Any]) -> float:
+    """How closely the name as written is spelled like this farmer's name (Latin, local script or nickname)."""
+    q = _bare(name)
+    return max(SequenceMatcher(None, q, _bare(v)).ratio() for v in (f["name"], f["name_local"], *f["nicknames"]) if v)
 
 
 def _contains(text: str, *names: str) -> bool:
@@ -96,7 +114,17 @@ def match_farmer(state: dict[str, Any], *, name: str | None, father: str | None,
     phone_pick = [c for c in candidates if "sender's phone matches" in c["evidence"]]
     if tied and len(phone_pick) == 1:
         top = phone_pick[0]
-    elif tied:
+        tied = []
+    if tied:
+        # The reranker scores every "Anil … from Yeola" near 1.0. Break the tie on spelling only when one
+        # name is clearly closer to what was written; identical names (two Ramesh Patils) still ask.
+        by_id = state["farmers"]
+        close = sorted(([_spelling(name, by_id[c["farmer_id"]]), c] for c in [top, *tied]), key=lambda p: -p[0])
+        if close[0][0] >= SPELLING_MIN and close[0][0] - close[1][0] >= SPELLING_GAP:
+            top = close[0][1]
+            top["evidence"].append(f"name spelled closest ({close[0][0]:.2f} vs {close[1][0]:.2f})")
+            tied = []
+    if tied:
         return {"status": "question", "farmer_id": None, "confidence": top["score"], "candidates": candidates,
                 "method": f"{len(tied) + 1} ledger entries fit '{query}' equally well"}
     return {"status": "matched", "farmer_id": top["farmer_id"], "confidence": top["score"],
