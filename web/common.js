@@ -106,7 +106,7 @@ function renderShell(active, { title, sub, actions = "" }) {
   shell.className = "shell";
   shell.innerHTML = `
     <aside class="sidebar">
-      <a class="logo-row" href="/"><img class="logo" src="/static/logo.svg" alt="" width="36" height="36"><span><div class="logo-name">Hisaab<span class="ai">AI</span></div><div class="logo-tag">Mandi back office</div></span></a>
+      <a class="logo-row" href="/"><img class="logo" src="/static/logo.svg" alt="" width="42" height="42"><span><div class="logo-name">Hisaab<span class="ai">AI</span></div><div class="logo-tag">Mandi back office</div></span></a>
       <div class="agent-card"><span class="agent-mark" id="agentMark">PS</span><span><b id="agentName">Patil &amp; Sons</b><span id="agentMarket">APMC Shirur</span></span></div>
       <nav class="nav">
         <div class="nav-label">Agent desk</div>

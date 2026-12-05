@@ -150,6 +150,13 @@ message (text / voice / photo / PDF / CSV)
   - Found while testing the container: the saved replies for voice notes and photos were keyed on the converted audio/image, which differs by ffmpeg version (9.1 locally, 7.1 in the container), so the hosted demo missed them. They are now keyed on the original file's bytes.
   - Tested in Docker on this machine: with no keys, the voice notes, photos and payout replay from the shipped cache; with keys, all 7 messages give the expected result, approving M-03 moves M-04 to held, and an upload without the passcode is refused.
 
+- **Dec 5: UI redesign, round 1 (landing page and workspace).** Pawan reviewed the pages and found the UI too plain and the logo inconsistent.
+  - **Logo.** New mark: an open ledger book with a rupee coin and a tick. One lockup (icon, "Hisaab AI" in Plus Jakarta Sans, tagline) now used in the landing nav, the app sidebar and the footer, so it looks the same everywhere.
+  - **Landing page rewritten** (`web/index.html` + `web/landing.css`, standalone). Floating glass nav pill; full-bleed dark hero with a phone chat and a payout receipt; "One inbox" section; the problem as a numbered list; a six-step flow diagram (model steps in green, plain-Python steps in gold, a dot travelling along the line); the safety panel as a three-attempt timeline next to three aligned rows; live prices; models as a table of rows; comparison table; glossary with Devanagari words; scroll-in animation; mobile layout.
+  - **Icons.** The generic line icons were replaced by a custom set drawn for the product (voice, chit, sheet, read, match, coin, stamp and so on).
+  - **Workspace.** The agent's work is now shown step by step while it runs (six steps light up in turn, minimum 3.6 s so it reads well on video); inbox rows are compact (a dot for new, a badge only once processed); the payout slip is shown as a receipt; and a first visit with an untouched inbox processes M-01 and M-03 by itself so the desk is never empty.
+  - Still to review with Pawan: the remaining app pages (Approvals, Ledger, Market prices, Activity) page by page.
+
 ## 7. Next steps
 
 1. ~~Public deployment~~ Done Dec 5: live on Render at https://hisabai-oiap.onrender.com. Tested: all 7 demo messages, voice notes play, uploads ask for the passcode.

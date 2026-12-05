@@ -38,9 +38,10 @@ function renderInbox() {
   $("#msgs").innerHTML = list.map((m) => `
     <div class="msg ${selected === m.id ? "active" : ""}" data-id="${esc(m.id)}">
       <div class="msg-top"><span class="avatar c${tone(m.from_name)}">${initials(m.from_name)}<span class="ch">${CHANNEL_ICON[m.channel] || ""}</span></span>
-        <div class="msg-who"><div class="msg-from">${esc(m.from_name)}</div><div class="msg-meta">${esc(m.id)} · ${CHANNEL[m.channel]} · ${timeOf(m.sent_at)}</div></div></div>
+        <div class="msg-who"><div class="msg-from">${esc(m.from_name)}</div><div class="msg-meta">${esc(m.id)} · ${CHANNEL[m.channel]} · ${timeOf(m.sent_at)}</div></div>
+        ${statusOf(m) === "new" ? '<span class="dot-new" title="New"></span>' : ""}</div>
       <div class="msg-preview dev">${esc(previewOf(m))}</div>
-      <div class="msg-status">${badge(statusOf(m))}</div>
+      ${statusOf(m) === "new" ? "" : `<div class="msg-status">${badge(statusOf(m))}</div>`}
     </div>`).join("") || `<div class="empty-state"><div>No messages here.</div></div>`;
   $$("#msgs .msg").forEach((el) => el.addEventListener("click", () => select(el.dataset.id)));
 }
@@ -63,10 +64,26 @@ function renderNew(m) {
   $("#processBtn").addEventListener("click", () => processMsg(m.id));
 }
 
+const AW = [["Read", "whisper · LightOnOCR"], ["Understand", "GLiNER2.5-Decide · gliner2"], ["Match to the books", "Qwen3-Reranker · bge-m3"],
+  ["Check the rules", "plain Python"], ["Settle the payout", "deterministic code"], ["Reply and guard", "madlad400 · Qwen3Guard"]];
+const MIN_WORK_MS = 3600;
+let awTimer = null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 function renderWorking(m) {
-  $("#detail").innerHTML = `<div class="card working"><div class="spinner"></div>
-    <div><h3 style="color:var(--ink)">Working on ${esc(m.id)}</h3><p>An SIE model that has been idle can take up to a minute to start.</p></div>
-    <div class="pipeline-anim"><span>Read</span><span>Understand</span><span>Match</span><span>Check rules</span><span>Payout</span><span>Reply + guard</span></div></div>`;
+  clearInterval(awTimer);
+  $("#detail").innerHTML = `<div class="card agentwork">
+    <div class="aw-head"><div class="spinner"></div><div><h3>Hisaab AI is working on ${esc(m.id)}</h3><p>${esc(m.from_name)} · idle SIE models can take up to a minute to start.</p></div></div>
+    <div class="aw-steps">${AW.map(([t, mdl], i) => `<div class="aw-step"><span class="n">${i + 1}</span><b>${t}</b><span class="mdl">${mdl}</span></div>`).join("")}</div></div>`;
+  let i = 0;
+  const tick = () => {
+    $$(".aw-step").forEach((el, k) => {
+      el.classList.toggle("done", k < i); el.classList.toggle("active", k === i);
+      if (k < i) el.querySelector(".n").innerHTML = icon("check");
+    });
+    if (i < AW.length - 1) i++;
+  };
+  tick(); awTimer = setInterval(tick, Math.round(MIN_WORK_MS / AW.length));
 }
 
 function tstep(n, title, right, body) {
@@ -144,8 +161,9 @@ function renderCase(c) {
   if (c.patti) {
     const p = c.patti;
     steps.push(tstep(++n, d.status === "hold" ? "Payout slip (preview only, held)" : "Farmer payout slip (patti)", `<span>${esc(p.lot_id)}</span>`, `
-      <div class="card" style="overflow:hidden"><table class="table">${p.lines.map((l) => `<tr><td>${esc(l.label)}</td><td class="num">${l.amount < 0 ? "− " : ""}${inr(Math.abs(l.amount))}</td></tr>`).join("")}</table></div>
-      <div class="patti-net"><span>Net payable to ${esc(state.farmers[p.farmer_id]?.name || "")}</span><span class="v">${inr(p.net_payable)}</span></div>
+      <div class="slipcard"><div class="sl-top"><span>Patti · payout slip</span><span>${esc(p.lot_id)}</span></div>
+        ${p.lines.map((l) => `<div class="sl-row ${l.amount < 0 ? "neg" : ""}"><span>${esc(l.label)}</span><span>${l.amount < 0 ? "− " : ""}${inr(Math.abs(l.amount))}</span></div>`).join("")}
+        <div class="sl-net"><span>Net payable to ${esc(state.farmers[p.farmer_id]?.name || "")}</span><b>${inr(p.net_payable)}</b></div></div>
       ${p.advance_left ? `<div class="note">Advance still outstanding after this payout: ${inr(p.advance_left)}</div>` : ""}`));
   }
 
@@ -188,6 +206,7 @@ function renderCase(c) {
 async function refresh() { state = await api("/api/state"); updateShell(state); renderInbox(); }
 
 async function select(id) {
+  clearInterval(awTimer);
   selected = id;
   history.replaceState(null, "", `#${id}`);
   renderInbox();
@@ -202,7 +221,7 @@ async function processMsg(id) {
   running.add(id); renderInbox();
   if (selected === id) renderWorking(state.messages.find((x) => x.id === id));
   try {
-    const c = await api(`/api/messages/${id}/process`, { method: "POST" });
+    const [c] = await Promise.all([api(`/api/messages/${id}/process`, { method: "POST" }), selected === id ? sleep(MIN_WORK_MS) : null]);
     toast(`${id}: ${STATUS[c.decision.status]}`);
   } catch (e) { toast(`${id} failed: ${e.message}`, 5000); }
   running.delete(id);
@@ -267,4 +286,15 @@ function openComposer() {
 
 $("#runAllBtn").addEventListener("click", runAll);
 $("#newBtn").addEventListener("click", openComposer);
-refresh().then(() => select(selected && state.messages.some((m) => m.id === selected) ? selected : state.messages[0]?.id));
+refresh().then(async () => {
+  await select(selected && state.messages.some((m) => m.id === selected) ? selected : state.messages[0]?.id);
+  // First visit with an untouched inbox: let the agent process two cases so the desk is never empty.
+  if (!sessionStorage.getItem("hisaab_welcomed") && state.messages.every((m) => m.case_status === "new")) {
+    sessionStorage.setItem("hisaab_welcomed", "1");
+    for (const id of ["M-01", "M-03"]) {
+      if (!state.messages.some((m) => m.id === id)) continue;
+      await select(id); await processMsg(id);
+    }
+    if (selected === "M-03") await select("M-01");
+  }
+});
