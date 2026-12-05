@@ -1,0 +1,10 @@
+.env
+.env.*
+.venv/
+venv/
+.cache/
+runtime/
+.git/
+__pycache__/
+*.pyc
+scripts/

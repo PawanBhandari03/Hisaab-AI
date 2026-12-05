@@ -146,7 +146,12 @@ message (text / voice / photo / PDF / CSV)
   - **Results.** M-02: both Ramesh Patils found; the crop he names (onion) picks F-101, shown with F-104; without the crop it still asks. M-04: the real chit reads ₹1,400/q, held for price and credit as before. M-07: Irfan Shaikh by name, village and phone; new lot of 35 bags.
   - `selfcheck.py`: 31/31. `eval_matching.py`: unchanged on both seeds, 0 wrong. Demo cache rebuilt (56 replies).
 
+- **Dec 5: ready to host.** Render (free, sleeps after 15 min, about a minute to wake) and Railway (30-day trial with no sleeping, then a free plan) were compared; Hugging Face was ruled out. Added a `Dockerfile` (Python 3.12 + ffmpeg, demo mode on) that works on both. The server reads `HOST`/`PORT` from the host.
+  - Found while testing the container: the saved replies for voice notes and photos were keyed on the converted audio/image, which differs by ffmpeg version (9.1 locally, 7.1 in the container), so the hosted demo missed them. They are now keyed on the original file's bytes.
+  - Tested in Docker on this machine: with no keys, the voice notes, photos and payout replay from the shipped cache; with keys, all 7 messages give the expected result, approving M-03 moves M-04 to held, and an upload without the passcode is refused.
+
 ## 7. Next steps
 
-1. Public deployment (Hugging Face Spaces suggested), waiting for Pawan's decision and account.
-2. Demo video (Dec 6), README polish, submission (deadline Dec 7).
+1. Public deployment on Railway (Render as the fallback): Pawan creates the service and adds the keys.
+2. Demo video: Pawan screen-records once everything is done; it is then edited with an intro, page titles, animations and an ending.
+3. Submission form, when the organisers open it (deadline Dec 7).

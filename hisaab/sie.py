@@ -135,9 +135,12 @@ def cached_call(kind: str, model: str, purpose: str, args: dict[str, Any], work)
 
 def extract(model: str, purpose: str, *, text: str | None = None, images: list[bytes] | None = None,
             audio: dict[str, Any] | None = None, output_schema: dict[str, Any] | None = None,
-            options: dict[str, Any] | None = None) -> dict[str, Any]:
+            options: dict[str, Any] | None = None, source: bytes | None = None) -> dict[str, Any]:
+    """source: the original file's bytes. When given, the saved reply is keyed on it rather than on the converted
+    image or audio, which differs by ffmpeg and Pillow version (the hosted demo must find the shipped replies)."""
     item = Item(text=text) if text is not None else Item(images=images) if images else Item(audio=audio)
-    args = {"text": text, "images": images, "audio": audio, "schema": output_schema, "options": options}
+    media = {"source": source} if source is not None else {"images": images, "audio": audio}
+    args = {"text": text, **media, "schema": output_schema, "options": options}
     return cached_call("extract", model, purpose, args, lambda: client().extract(
         model, item, output_schema=output_schema, options=options, provision_timeout_s=WAIT_S))
 

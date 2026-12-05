@@ -282,4 +282,6 @@ def on_error(_, error: Exception) -> JSONResponse:
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    # Hosts like Railway and Render pass PORT and need 0.0.0.0; locally it stays on 127.0.0.1:8000.
+    uvicorn.run(app, host=env("HOST") or "127.0.0.1", port=int(env("PORT") or 8000), proxy_headers=True,
+                forwarded_allow_ips="*")

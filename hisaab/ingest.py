@@ -69,7 +69,7 @@ def to_wav(path: Path) -> bytes | None:
 def transcribe(path: Path) -> dict[str, Any]:
     wav = None if path.suffix.lower() == ".wav" else to_wav(path)
     audio = {"data": wav, "format": "wav"} if wav else {"data": path.read_bytes(), "format": path.suffix.lower().lstrip(".")}
-    reply = sie.extract(model("transcribe"), "transcribe the voice note", audio=audio)
+    reply = sie.extract(model("transcribe"), "transcribe the voice note", audio=audio, source=path.read_bytes())
     data = reply.get("data") if isinstance(reply.get("data"), dict) else {}
     segments = data.get("segments")
     if isinstance(segments, list) and segments:
@@ -81,7 +81,7 @@ def transcribe(path: Path) -> dict[str, Any]:
 
 def read_photo(path: Path) -> dict[str, Any]:
     png = image_png(path)
-    reply = sie.extract(model("ocr"), "read the photo (OCR)", images=[png])
+    reply = sie.extract(model("ocr"), "read the photo (OCR)", images=[png], source=path.read_bytes())
     markdown = next((str(e.get("text", "")) for e in reply.get("entities") or []
                      if isinstance(e, dict) and e.get("label") == "markdown"), "")
     text = ocr_plain(markdown)

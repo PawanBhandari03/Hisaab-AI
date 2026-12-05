@@ -61,6 +61,10 @@ Set `DEMO_MODE=1` when hosting it publicly:
 - Visitors share a small daily budget of live model calls (`DEMO_LIVE_CALLS_PER_DAY`, default 300).
 - Uploading new messages needs `DEMO_PASSCODE`.
 
+## Deploying (Railway or Render)
+
+The `Dockerfile` runs the public demo (`DEMO_MODE=1`) with ffmpeg for voice notes. On Railway or Render, create a service from this GitHub repo; it builds the Dockerfile and sets `PORT` itself. Add these variables in the host's dashboard (never in the repo): `SIE_API_KEY`, `GEMINI_API_KEY`, `DATA_GOV_IN_KEY`, `DEMO_PASSCODE`. The demo messages replay from `data/sie_cache/`; new uploads ask for the passcode.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
