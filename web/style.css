@@ -667,7 +667,6 @@ h1, h2, h3, .logo-name, .kpi .v, .patti-net .v { font-family: var(--head); }
 
 /* payout slip as a receipt */
 .slipcard { position: relative; background: #fffdf7; border: 1px solid #ece4cf; border-radius: 14px; padding: var(--s5) var(--s6) var(--s5); box-shadow: 0 10px 28px rgba(60, 40, 0, .08); }
-.slipcard::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -7px; height: 8px; background: radial-gradient(circle at 7px -1px, transparent 6px, #fffdf7 6.5px) 0 0 / 14px 8px repeat-x; filter: drop-shadow(0 2px 1px rgba(60, 40, 0, .08)); }
 .slipcard .sl-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--s3); margin-bottom: var(--s3); border-bottom: 1px dashed #d9cfb4; font: 800 13px var(--head); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .slipcard .sl-row { display: flex; justify-content: space-between; gap: var(--s4); padding: 6px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
 .slipcard .sl-row.neg { color: var(--ink-2); }
