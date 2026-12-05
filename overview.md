@@ -152,6 +152,7 @@ message (text / voice / photo / PDF / CSV)
 
 ## 7. Next steps
 
-1. Public deployment on Railway (Render as the fallback): Pawan creates the service and adds the keys.
+1. ~~Public deployment~~ Done Dec 5: live on Render at https://hisabai-oiap.onrender.com. Tested: all 7 demo messages, voice notes play, uploads ask for the passcode.
+4. UI redesign before the video: a new logo used the same way everywhere, a workspace that shows the agent working, never-empty first visit, shorter landing page.
 2. Demo video: Pawan screen-records once everything is done; it is then edited with an intro, page titles, animations and an ending.
 3. Submission form, when the organisers open it (deadline Dec 7).

@@ -1,5 +1,7 @@
 # Hisaab AI: the AI back-office for India's farm-produce markets
 
+**Live demo:** https://hisabai-oiap.onrender.com (free hosting: the first visit after a quiet spell takes about a minute to wake up).
+
 - **Workflow:** In India's wholesale crop markets (*mandis*), commission agents (*arhtiyas*) sell farmers' produce to buyers and settle up with the farmer, deducting commission, labour, fees and any advance. Today a clerk retypes WhatsApp voice notes, weighbridge slips, handwritten sale notes and bank exports into a ledger or app by hand, every evening.
 - **Input:** WhatsApp-style messages: Hindi and Marathi voice notes, Hinglish and Devanagari texts, photos of printed weighbridge slips and handwritten sale notes, and UPI or bank CSV exports.
 - **Action:** Hisaab AI reads each message and turns it into typed records (farmer, crop, bags, kg, ₹/quintal). It matches messy names to the farmer and buyer ledger and checks the deal against the agent's rules and **today's live government market price** (Agmarknet). Then it drafts the farmer's payout slip and a reply in the farmer's own language. Payouts wait for human approval; unclear cases become questions.
