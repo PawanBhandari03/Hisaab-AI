@@ -41,7 +41,7 @@ A guided tour of the website is in [walkthrough.md](walkthrough.md).
 ### Checks
 
 ```bash
-python scripts/selfcheck.py                 # 27 assertions over the six demo messages
+python scripts/selfcheck.py                 # 31 assertions over the seven demo messages
 python scripts/eval_matching.py             # farmer matching, the set used while building
 python scripts/eval_matching.py --seed 21   # farmer matching, a fresh unseen set
 ```
@@ -59,7 +59,7 @@ python scripts/eval_matching.py --seed 21   # farmer matching, a fresh unseen se
 Set `DEMO_MODE=1` when hosting it publicly:
 
 - Each visitor gets their own copy of the demo books.
-- The six demo cases are answered from saved model replies (`data/sie_cache/`, rebuilt by `scripts/build_demo_cache.py`).
+- The seven demo messages are answered from saved model replies (`data/sie_cache/`, rebuilt by `scripts/build_demo_cache.py`).
 - Visitors share a small daily budget of live model calls (`DEMO_LIVE_CALLS_PER_DAY`, default 300).
 - Uploading new messages needs `DEMO_PASSCODE`.
 

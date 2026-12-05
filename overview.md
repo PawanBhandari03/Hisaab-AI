@@ -68,15 +68,17 @@ message (text / voice / photo / PDF / CSV)
 - **Caching:** every SIE response is cached on disk by model and input, so re-runs and demo recordings don't spend credits.
 - **Secrets:** `.env` only (git-ignored). Keys never reach the browser.
 
-## 4. Demo cases (planned)
+## 4. Demo cases
 
 | # | Input | Language | What it shows |
 |---|---|---|---|
-| 1 | Hinglish text from a farmer asking for his payout | Hinglish | Messy name matched with confidence; payout slip drafted; ready for approval |
-| 2 | Voice note: "Patil from Shirur, where is my money?" | Marathi | Two farmers fit → **asks instead of guessing** |
-| 3 | Photo of a printed weighbridge slip | Marathi/English | OCR → net weight → reconciled against the sale note |
-| 4 | Handwritten sale note: onion sold far below today's market price | Hindi | **Held by a rule**: live Agmarknet price check |
-| 5 | Buyer's UPI/bank CSV export | English | Payment matched to the buyer's bill; releases the farmer payout |
+| M-01 | Text from a farmer on a new number asking for his payout | Hinglish | Messy name matched with confidence; payout slip drafted; ready for approval |
+| M-02 | **Real** WhatsApp voice note: "Patil from Shirur, my onion came, when do I get paid?" | Marathi | Two Ramesh Patils fit; the crop he names picks one and says why; without a crop it **asks** instead of guessing |
+| M-03 | Photo of a printed weighbridge slip | Marathi/English | OCR → net weight → arithmetic checked → lot found from the vehicle number |
+| M-04 | **Real** photo of a handwritten sale chit: onion sold far below market | Hindi | **Held by a rule** (live Agmarknet price, buyer credit limit) once M-03's weight is in the books |
+| M-05 | Buyer's bank CSV export | English | Payments matched to buyers; an unknown payer is flagged, not guessed |
+| M-06 | Text asking the onion price | Marathi | Reply quotes live Agmarknet prices |
+| M-07 | **Real** Hindi voice note: "I'm coming today with 35 bags of onion, vehicle MH17AB2290" | Hindi | Matched by name, village and phone; a new lot is opened |
 | + | Translation slip caught: the model turned "onion" into "garlic" | Marathi | The reply check blocks the wrong message before it is sent |
 
 ## 5. Findings from testing SIE (Dec 3)
@@ -152,14 +154,28 @@ message (text / voice / photo / PDF / CSV)
 
 - **Dec 5: UI redesign, round 1 (landing page and workspace).** Pawan reviewed the pages and found the UI too plain and the logo inconsistent.
   - **Logo.** New mark: an open ledger book with a rupee coin and a tick. One lockup (icon, "Hisaab AI" in Plus Jakarta Sans, tagline) now used in the landing nav, the app sidebar and the footer, so it looks the same everywhere.
-  - **Landing page rewritten** (`web/index.html` + `web/landing.css`, standalone). Floating glass nav pill; full-bleed dark hero with a phone chat and a payout receipt; "One inbox" section; the problem as a numbered list; a six-step flow diagram (model steps in green, plain-Python steps in gold, a dot travelling along the line); the safety panel as a three-attempt timeline next to three aligned rows; live prices; models as a table of rows; comparison table; glossary with Devanagari words; scroll-in animation; mobile layout.
+  - **Landing page rewritten** (`web/index.html` + `web/landing.css`, standalone). Full-width dark nav; full-bleed dark hero with a phone chat and a payout receipt; "One inbox" section; the problem as a numbered list; a six-step flow diagram (model steps in green, plain-Python steps in gold, joined by a dashed line); the safety panel as a three-attempt timeline next to three aligned rows; live prices; models as a table of rows; comparison table; glossary with Devanagari words; scroll-in animation; mobile layout.
   - **Icons.** The generic line icons were replaced by a custom set drawn for the product (voice, chit, sheet, read, match, coin, stamp and so on).
   - **Workspace.** The agent's work is now shown step by step while it runs (six steps light up in turn, minimum 3.6 s so it reads well on video); inbox rows are compact (a dot for new, a badge only once processed); the payout slip is shown as a receipt; and a first visit with an untouched inbox processes M-01 and M-03 by itself so the desk is never empty.
-  - Still to review with Pawan: the remaining app pages (Approvals, Ledger, Market prices, Activity) page by page.
+
+- **Dec 5: UI redesign, round 2 (Pawan's feedback on the landing page).**
+  - **Removed** what looked "AI-made": the grid background, floating chips, glows, gradients, the pill-shaped nav, the torn slip edge and the stats band.
+  - **Nav bar** is now one constant solid dark green across the whole page, on every scroll position (it used to turn white).
+  - **Hero:** the chat and the payout slip overlap as two cards (as in the first version Pawan preferred), with a small facts line instead of the band. The closing call to action is a flat solid panel.
+  - **App pages flattened to match:** solid dark sidebar, flat buttons, neutral KPI tiles, no card shadows.
+  - Remaining app-page feedback (Approvals, Ledger, Market prices, Activity) is to be given by Pawan page by page.
+
+- **Dec 5: full check of every part.**
+  - `selfcheck.py` 31/31. `eval_matching.py`: seed 21 is 100% right / 0% asked / 0% wrong; seed 7 is 98% right / 2% asked / 0% wrong.
+  - A Playwright click-through of the local app covers all six pages, the first-visit run, the working animation, voice playback, approve / reject / re-run, the ledger tabs, prices for all five crops (chart, table, tooltip), activity, the typed and voice composer, reset, the warm-up endpoint and phone-width overflow: **64/64 passed, no JavaScript errors**. (A first run hit a 120 s test timeout on a brand-new voice upload because the model was cold; the app was fine and the timeout was raised.)
+  - **Live site** (https://hisabai-oiap.onrender.com): landing page and its five price cards, all six pages, all seven messages process with the expected results, voice playback, an upload without the passcode gets 401, a wrong passcode gets 401, the right passcode lets a typed message through.
+  - `walkthrough.md` rewritten as a tick-box check list for every page, with the live-site and local differences.
 
 ## 7. Next steps
 
 1. ~~Public deployment~~ Done Dec 5: live on Render at https://hisabai-oiap.onrender.com. Tested: all 7 demo messages, voice notes play, uploads ask for the passcode.
-4. UI redesign before the video: a new logo used the same way everywhere, a workspace that shows the agent working, never-empty first visit, shorter landing page.
-2. Demo video: Pawan screen-records once everything is done; it is then edited with an intro, page titles, animations and an ending.
-3. Submission form, when the organisers open it (deadline Dec 7).
+2. ~~UI redesign (landing page and workspace)~~ Done Dec 5. App pages (Approvals, Ledger, Market prices, Activity) wait for Pawan's page-by-page feedback.
+3. Pawan checks everything with `walkthrough.md` and reports anything wrong.
+4. Demo video: Pawan screen-records once everything is done (Dec 6); it is then edited with an intro, page titles, animations and an ending.
+5. Submission form, when the organisers open it (deadline Dec 7).
+6. After the hackathon: rotate the API keys that were shown in screenshots; optionally add a keep-alive ping so the free Render instance does not sleep during judging.
