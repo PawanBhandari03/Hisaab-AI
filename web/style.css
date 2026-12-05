@@ -675,3 +675,23 @@ h1, h2, h3, .logo-name, .kpi .v, .patti-net .v { font-family: var(--head); }
 .slipcard .sl-net b { font: 800 30px var(--head); letter-spacing: -.03em; color: var(--brand); }
 
 .kpi .ki { width: 32px; height: 32px; top: 12px; right: 12px; }
+
+/* ───────── v6: flat and professional, to match the landing page ─────────
+   Solid colours only: no gradients, glows, blurs or colour-coded tiles. */
+:root { --grad-brand: #0f7a54; --grad-dark: #062a1f; }
+.sidebar { background: #062a1f; border-right: 1px solid rgba(255, 255, 255, .06); }
+.page-head { background: #fff; backdrop-filter: none; }
+.logo { filter: none; }
+.btn-primary { background: #0f7a54; border-color: #0f7a54; box-shadow: none; }
+.btn-primary:hover { background: #0c6a49; border-color: #0c6a49; }
+.btn-accent { background: #f2a01f; border-color: #f2a01f; color: #2a1a00; box-shadow: none; }
+.btn-accent:hover { background: #e0920f; border-color: #e0920f; }
+.btn-danger, .btn-secondary { box-shadow: none; }
+.ticker { background: #f1f6f3; }
+.patti-net { background: #0f7a54; box-shadow: none; }
+.slipcard { box-shadow: none; }
+.card { box-shadow: none; }
+.kpi::after { display: none; }
+.kpi .ki, .kpi.green .ki, .kpi.gold .ki, .kpi.blue .ki, .kpi.rose .ki { background: #eaf6f0; color: #0f7a54; }
+.decision { box-shadow: none; }
+.modal { box-shadow: 0 20px 50px rgba(6, 42, 31, .25); }
