@@ -9,7 +9,7 @@ from typing import Any
 
 from . import sie
 from .config import model, rules
-from .textutil import squash
+from .textutil import sound as _sound, squash
 
 FARMER_INSTRUCTION = ("Given how a farmer named himself in a message (name, nickname, village, maybe in Marathi or "
                       "Hindi script), score whether this ledger entry is the same farmer.")
@@ -49,6 +49,22 @@ def _spelling(name: str, f: dict[str, Any]) -> float:
     return max(SequenceMatcher(None, q, _bare(v)).ratio() for v in (f["name"], f["name_local"], *f["nicknames"]) if v)
 
 
+def _village_fits(written: str, f: dict[str, Any]) -> bool:
+    """Does the village as written (maybe misheard: 'शीरु रहुन' for 'शिरूरहून') name this farmer's village?"""
+    w = _sound(written)
+    words = w.split()
+    pieces = words + [a + b for a, b in zip(words, words[1:])]
+    for name in (f["village"], f["village_local"]):
+        n = _sound(name)
+        if not n:
+            continue
+        if n in w.replace(" ", "") or (len(w) >= 3 and len(w) >= 0.6 * len(n) and w in n):
+            return True
+        if any(SequenceMatcher(None, p, n).ratio() >= 0.8 for p in pieces):
+            return True
+    return False
+
+
 def _contains(text: str, *names: str) -> bool:
     hay = squash(text)
     return any(n and squash(n) in hay for n in names)
@@ -71,6 +87,8 @@ def match_farmer(state: dict[str, Any], *, name: str | None, father: str | None,
     if not name:
         return {"status": "question", "farmer_id": None, "confidence": 0.0, "candidates": [],
                 "method": "no farmer name in the message and the phone number is not registered"}
+    if father and not village and any(_village_fits(father, f) for f in farmers):
+        village, father = father, None  # a place read as a father's name: 'इरफान शेख, राहूरी'
     query = " ".join(x for x in (name, father, village) if x)
     scores = sie.score(model("rerank"), "match the farmer to the ledger", query, [farmer_doc(f) for f in farmers],
                        instruction=FARMER_INSTRUCTION)
@@ -86,7 +104,7 @@ def match_farmer(state: dict[str, Any], *, name: str | None, father: str | None,
         evidence = [f"reranker {s:.3f}"]
         if village:
             # Substring, not whole word: Marathi adds suffixes (शिरूरहून = from Shirur).
-            if not _contains(village, f["village"], f["village_local"]):
+            if not _village_fits(village, f):
                 continue  # a named village rules a farmer out
             evidence.append("village matches")
         if father:

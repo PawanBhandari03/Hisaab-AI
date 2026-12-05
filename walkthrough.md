@@ -76,16 +76,19 @@ Each processed case shows:
   6. **Reply.** The draft in the farmer's language, its English meaning, the guard model's verdict, and *every translation attempt*, including the ones the agent rejected and why.
 - At the bottom: **SIE model calls** (every call, its time, and whether it was cached) and the **structured JSON output**.
 
-### The six demo messages, and what to look for
+### The seven demo messages, and what to look for
+
+M-02, M-04 and M-07 are real: two WhatsApp voice notes and a photo of a handwritten chit, recorded by hand. Press ▶ on a voice note to hear it.
 
 | # | From | What it is | Expected result | What to point out |
 |---|---|---|---|---|
 | **M-01** | unknown number | Hinglish text: *"Sanju bhau Junnar wala… paisa kab milega?"* | ✅ **Ready**: pay Sanjay Kale **₹72,845** | The farmer is found from a nickname plus village, with a new phone number. The patti is ₹89,090 − 6% commission − labour − weighing − ₹10,000 advance. The reply is in Hindi, and the translation attempts show why the template was chosen. |
-| **M-02** | Ramesh Patil | Marathi: *"मी रमेश पाटील, शिरूरहून… माझे पैसे कधी मिळणार?"* | ❓ **Question** | There are two Ramesh Patils in Shirur. The agent does **not** guess. It asks in Marathi: *Bhausaheb or Dattatray?* Click **This farmer** on one candidate to answer, and the case re-runs for that farmer. |
+| **M-02** | Ramesh Patil | 🎤 real Marathi voice note. Whisper hears: *"मी रमेश पाठील बोलतोई, शीरु रहुन, माजा कांदा परवा आला होता, त्याचे पशे कदी मिडनार?"* | ✅ **Ready**: a reply only | Speech-to-text misspells the name and village (*पाठील*, *शीरु*); the agent still finds Shirur. There are **two** Ramesh Patils in Shirur, and both are shown, but he says *कांदा* (onion) and only one of them has onion in the yard, so it picks him and says why. His lot isn't sold yet, so the Marathi reply gives today's onion prices. If the message had no crop, the agent would **ask** instead (tested in `selfcheck.py`). Click **This farmer** on the other candidate to override. |
 | **M-03** | Weighbridge | 📷 photo of a printed weighbridge slip | ✅ **Ready**: record the net weight on LOT-0412 | OCR reads the slip. The agent checks the slip's own arithmetic (gross − tare = net) and the kg per bag. It finds the lot from the vehicle number. |
-| **M-04** | Gupta Traders | 📷 photo of a handwritten sale chit | ⛔ **Held** (after M-03 is approved) | **Approve M-03 first.** Until the weight is in the books, the agent answers *"LOT-0412 has no weighbridge weight yet, so the sale can't be valued."* After that, click **↻ Re-run**. The rate ₹1,400 is about **half** today's median (≈ ₹2,940), and the sale would push Gupta Traders past their ₹2,00,000 credit limit. Both rules show ⛔. Nothing can be approved. |
+| **M-04** | Gupta Traders | 📷 real photo of a handwritten sale chit | ⛔ **Held** (after M-03 is approved) | **Approve M-03 first.** Until the weight is in the books, the agent answers *"LOT-0412 has no weighbridge weight yet, so the sale can't be valued."* After that, click **↻ Re-run**. The rate ₹1,400 is about **half** today's median (≈ ₹2,940), and the sale would push Gupta Traders past their ₹2,00,000 credit limit. Both rules show ⛔. Nothing can be approved. |
 | **M-05** | Bank | 📊 bank statement CSV | ✅ / ❓ | 3 credits are matched to buyers by their bank narration (e.g. "SAI AGRO"). One unknown payer is flagged, not guessed. |
 | **M-06** | Lakshmi Jadhav | Marathi text asking about the price | ✅ **Ready**: a reply only | The reply quotes **live** Agmarknet prices for her crop in Marathi. |
+| **M-07** | Irfan Shaikh | 🎤 real Hindi voice note: *"…इर्फान शेक राहूरी से आज 35 बोरी प्याज लेकर आ रहा हूँ, गाड़ी नंबर MH17AB2290…"* | ✅ **Ready**: register a new lot | Matched by name, village and phone together. The agent opens a new lot (35 bags of onion, vehicle MH17AB2290) and replies in Hindi. |
 
 Also try **＋ New message** (top right). Type anything in Hindi, Marathi or English, or attach a voice note (`.ogg`, `.mp3`, `.wav`, `.m4a`), a photo, or a bank CSV, then process it.
 
@@ -100,7 +103,7 @@ You can link straight to a case: `http://localhost:8000/app#M-04`.
   - **✓ Approve** updates the books and sends the reply.
   - **Reject** asks for a reason.
   - **Details** opens the full case.
-- **Needs a person to look:** questions and held cases (for example M-02 and M-04). These cannot be approved blindly.
+- **Needs a person to look:** questions and held cases (for example M-04). These cannot be approved blindly.
 
 **Try it:** approve M-01. The Approvals count in the sidebar drops by one.
 
@@ -143,9 +146,9 @@ Three tabs:
 
 1. **Landing page** (20 s): the hero, then scroll to *Safety*.
 2. **Workspace → M-01** (40 s): a Hinglish nickname is matched to the right farmer, the patti is worked out, and the reply is in Hindi.
-3. **M-02** (30 s): two Ramesh Patils, so the agent asks instead of guessing. Click a candidate to resolve it.
+3. **M-02** (30 s): play the real Marathi voice note. There are two Ramesh Patils; the crop he names tells them apart, and the agent shows both with its reason.
 4. **M-03, then Approvals** (30 s): the weighbridge slip is read and checked. Approve M-01 and M-03.
-5. **M-04** (30 s): a handwritten chit, a price 52% below the market and a buyer over their credit limit, so the case is held.
+5. **M-04** (30 s): a real handwritten chit, a price 52% below the market and a buyer over their credit limit, so the case is held.
 6. **Ledger** (20 s): LOT-0413 is paid, Sanjay's advance is recovered, and LOT-0412 has its weight.
 7. **Prices** (20 s): the live government data behind the price check.
 

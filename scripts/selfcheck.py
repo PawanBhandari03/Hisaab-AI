@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.stdout.reconfigure(encoding="utf-8")
 
-from hisaab import ledger, pipeline  # noqa: E402
+from hisaab import ledger, match, pipeline  # noqa: E402
 
 results: list[tuple[str, str, bool, str]] = []
 
@@ -57,13 +57,17 @@ def main() -> int:
     check("M-01", "reply in Hindi, guard passed", c["reply"] and c["reply"]["language"] == "hi"
           and c["reply"]["guard"]["passed"], c["reply"] and (c["reply"]["language"], c["reply"]["guard"]))
 
-    c = run(state, "M-02")  # Marathi, two farmers with the same name in the same village → ask
+    c = run(state, "M-02")  # real Marathi voice note: two Ramesh Patils in Shirur, only one has onion in the yard
     cands = {x["farmer_id"] for x in (c["matches"].get("farmer") or {}).get("candidates", [])}
-    check("M-02", "status is QUESTION (does not guess)", c["decision"]["status"] == "question", c["decision"]["status"])
-    check("M-02", "both Ramesh Patils offered (F-101, F-104), no one else", cands == {"F-101", "F-104"}, cands)
-    check("M-02", "no ledger change proposed", not c["changes"], c["changes"])
-    check("M-02", "question asked in Marathi", c["reply"] and c["reply"]["language"] == "mr",
-          c["reply"] and c["reply"]["language"])
+    check("M-02", "voice note heard; misheard village 'शीरु' still fits Shirur", cands == {"F-101", "F-104"}, cands)
+    check("M-02", "read as a payment question", c["intent"]["label"] == "payout_query", c["intent"]["label"])
+    check("M-02", "onion lot singles out F-101 (shown with F-104)", farmer_of(c) == "F-101"
+          and "open onion lot" in str(c["matches"]["farmer"]["candidates"]), farmer_of(c))
+    check("M-02", "reply only, no ledger change, in Marathi", not c["changes"] and c["reply"]
+          and c["reply"]["language"] == "mr", (c["changes"], c["reply"] and c["reply"]["language"]))
+    asked = match.match_farmer(state, name="रमेश पाठील", father=None, village="शीरु", text="रमेश पाठील शीरु")
+    check("M-02", "without the crop, the same names make it ask (no guess)", asked["status"] == "question",
+          asked["status"])
 
     c = run(state, "M-03")  # photo of a printed weighbridge slip
     w = changes(c, "record_weight")
@@ -94,9 +98,16 @@ def main() -> int:
     check("M-06", "reply in Marathi, guard passed", c["reply"] and c["reply"]["language"] == "mr"
           and c["reply"]["guard"]["passed"], c["reply"] and c["reply"]["language"])
 
-    c = run(state, "M-02", {"farmer_id": "F-101"})  # the person answers the question
-    check("M-02", "after the person picks F-101, the case continues for F-101", farmer_of(c) == "F-101"
-          and c["decision"]["status"] == "ready", (farmer_of(c), c["decision"]["status"]))
+    c = run(state, "M-02", {"farmer_id": "F-104"})  # the person overrides the agent's pick
+    check("M-02", "a person's pick (F-104) overrides the agent", farmer_of(c) == "F-104", farmer_of(c))
+
+    c = run(state, "M-07")  # real Hindi voice note: arriving with 35 bags of onion
+    arrival = changes(c, "register_arrival")
+    check("M-07", "Irfan Shaikh (F-106) by name, village and phone", farmer_of(c) == "F-106", farmer_of(c))
+    check("M-07", "new lot registered: 35 bags onion, MH17AB2290", len(arrival) == 1 and arrival[0]["bags"] == 35
+          and arrival[0]["commodity"] == "ONION" and arrival[0]["vehicle"] == "MH17AB2290", arrival)
+    check("M-07", "reply in Hindi, guard passed", c["reply"] and c["reply"]["language"] == "hi"
+          and c["reply"]["guard"]["passed"], c["reply"] and c["reply"]["language"])
 
     lots, farmers, buyers = state["lots"], state["farmers"], state["buyers"]
     check("books", "LOT-0413 marked paid", lots["LOT-0413"]["status"] == "paid", lots["LOT-0413"]["status"])

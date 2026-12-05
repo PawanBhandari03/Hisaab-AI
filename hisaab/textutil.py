@@ -56,3 +56,16 @@ def inr(amount: float | int) -> str:
     if head:
         groups.insert(0, head)
     return sign + ",".join(groups + [tail])
+
+
+# Spellings that sound the same: speech-to-text writes शीरु for शिरूर and इर्फान for इरफान; people type Shiroor.
+SOUND_ALIKE = (("्", ""), ("ी", "ि"), ("ू", "ु"), ("़", ""), ("ँ", "ं"), ("ee", "i"), ("oo", "u"), ("aa", "a"),
+               ("w", "v"))
+
+
+def sound(text: str) -> str:
+    """squash(), then ignore long/short vowels, nukta and half-letters."""
+    out = squash(text)
+    for a, b in SOUND_ALIKE:
+        out = out.replace(a, b)
+    return out

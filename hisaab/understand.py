@@ -7,12 +7,14 @@ from typing import Any
 
 from . import llm, sie
 from .config import model
-from .textutil import DEVANAGARI, numbers_in, squash
+from .textutil import DEVANAGARI, numbers_in, sound, squash
 
 INTENTS = {
-    "payout_query": "a farmer asks when he will be paid, how much, or about his money (paisa, paise, पैसे, hisaab)",
+    "payout_query": ("a farmer asks when he will be paid, how much, or about his money (paisa, paise, पैसे, hisaab), "
+                     "even if he also says his produce came or was delivered earlier"),
     "price_query": "a farmer asks about today's rate or when his produce will be sold",
-    "arrival": "a farmer says he is bringing, sending or has unloaded produce (bags) at the market",
+    "arrival": ("a farmer announces he is bringing or sending produce (bags) to the market now or today, "
+                "and is not asking about money"),
     "weighbridge_slip": "a weighbridge (kanta) slip with gross, tare and net weight",
     "sale_note": "a buyer's or auction note that a lot was sold at a rate per quintal",
     "other": "anything else",
@@ -61,7 +63,8 @@ def _in_source(name: str, value: str, text: str) -> bool:
     if name in NUMERIC:
         digits = value.replace(",", "")
         return bool(re.fullmatch(r"\d+(\.\d+)?", digits)) and digits in numbers_in(text)
-    return bool(squash(value)) and squash(value) in squash(text)
+    # Sound-alike spelling counts: the reader writes इरफान where whisper wrote इर्फान.
+    return bool(squash(value)) and (squash(value) in squash(text) or sound(value) in sound(text))
 
 
 def _clean(name: str, value: Any) -> str | None:
@@ -89,14 +92,15 @@ def _gliner(text: str) -> dict[str, str]:
 
 def _llm_reader(text: str, channel: str) -> tuple[dict[str, Any], str]:
     keys = ", ".join(FIELDS)
-    labels = ", ".join(IMAGE_INTENTS if channel == "photo" else TEXT_INTENTS)
+    options = IMAGE_INTENTS if channel == "photo" else TEXT_INTENTS
+    meanings = "".join(f"- {k}: {INTENTS[k]}\n" for k in options)
     prompt = (
         "You read messages sent to a farm-produce commission agent (arhtiya) in Maharashtra, India. They may be in "
         "Marathi, Hindi, Hinglish or English, from voice notes, photos of slips or chat.\n"
         f"Return one JSON object with these keys: {keys}, intent.\n"
         "Rules: copy each value exactly as it is written in the text, in its original script and spelling. "
         "Do not translate, convert units or compute anything. Use null when a value is not in the text. "
-        f"intent is one of: {labels}.\n\nTEXT:\n{text[:3000]}"
+        f"intent is one of: {', '.join(options)}. Meanings:\n{meanings}\nTEXT:\n{text[:3000]}"
     )
     return llm.read_json("read fields from the original script", prompt)
 

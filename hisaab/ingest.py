@@ -6,6 +6,9 @@ import csv
 import html
 import io
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -49,8 +52,23 @@ def ocr_plain(markdown: str) -> str:
     return "\n".join(line for line in lines if line and line != "---")
 
 
+def to_wav(path: Path) -> bytes | None:
+    """WhatsApp voice notes are Opus-in-Ogg, which the speech service can't always decode. Convert any voice note
+    to 16 kHz mono WAV with ffmpeg when it is installed; otherwise the original bytes are sent as they are."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return None
+    # A real file, not a pipe: piped WAV has no length in its header and reads as truncated.
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "voice.wav"
+        done = subprocess.run([ffmpeg, "-v", "error", "-y", "-i", str(path), "-ac", "1", "-ar", "16000",
+                               "-c:a", "pcm_s16le", str(out)], capture_output=True, timeout=120)
+        return out.read_bytes() if done.returncode == 0 and out.exists() else None
+
+
 def transcribe(path: Path) -> dict[str, Any]:
-    audio = {"data": path.read_bytes(), "format": path.suffix.lower().lstrip(".")}
+    wav = None if path.suffix.lower() == ".wav" else to_wav(path)
+    audio = {"data": wav, "format": "wav"} if wav else {"data": path.read_bytes(), "format": path.suffix.lower().lstrip(".")}
     reply = sie.extract(model("transcribe"), "transcribe the voice note", audio=audio)
     data = reply.get("data") if isinstance(reply.get("data"), dict) else {}
     segments = data.get("segments")

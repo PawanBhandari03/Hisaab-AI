@@ -109,7 +109,7 @@ message (text / voice / photo / PDF / CSV)
     | Case | Result |
     |---|---|
     | M-01 | Ready: ₹72,845 to Sanjay Kale |
-    | M-02 | Question: which Ramesh Patil? |
+    | M-02 | Question: which Ramesh Patil? (on Dec 5 the real voice note names the crop, which settles it) |
     | M-03 | Ready: weight recorded |
     | M-04 | Held: price 52% below median, and the buyer is over the credit limit |
     | M-05 | 3 of 4 bank credits matched |
@@ -138,8 +138,15 @@ message (text / voice / photo / PDF / CSV)
     - Decision and check cards with coloured edges.
   - **README corrected.** PDF input is not supported, so it was removed from the Input line.
 
+- **Dec 5: real recordings.** Pawan recorded two WhatsApp voice notes and photographed a handwritten sale chit; they replace the synthetic M-02 and M-04 and add M-07.
+  - **Audio.** WhatsApp Opus/ogg made the speech service fail ("unexpected end of file"). Voice notes are now converted to 16 kHz mono WAV with ffmpeg (written to a temp file: piped WAV has no length header).
+  - **Misheard words.** Whisper wrote शीरु for शिरूर and the reader wrote इरफान for इर्फान. A sound-alike comparison (ignores long/short vowels, nukta and half-letters) is used for villages and for the "is this value really in the message?" check. Tested on 12 spellings across 4 villages: each fits only its own.
+  - **Intent.** "My onion came the day before yesterday, when do I get paid?" was read as an arrival. The intent definitions now say a money question wins, and the LLM reader sees them.
+  - **A village read as a father's name** (राहूरी) is now treated as the village.
+  - **Results.** M-02: both Ramesh Patils found; the crop he names (onion) picks F-101, shown with F-104; without the crop it still asks. M-04: the real chit reads ₹1,400/q, held for price and credit as before. M-07: Irfan Shaikh by name, village and phone; new lot of 35 bags.
+  - `selfcheck.py`: 31/31. `eval_matching.py`: unchanged on both seeds, 0 wrong. Demo cache rebuilt (56 replies).
+
 ## 7. Next steps
 
-1. Real voice notes (Hindi, Marathi) and a handwritten note recorded by Pawan, replacing the synthetic M-02 and the generated M-04 chit, and adding a Hindi arrival (M-07).
-2. Public deployment (Hugging Face Spaces suggested), waiting for Pawan's decision and account.
-3. Demo video (Dec 6), README polish, submission (deadline Dec 7).
+1. Public deployment (Hugging Face Spaces suggested), waiting for Pawan's decision and account.
+2. Demo video (Dec 6), README polish, submission (deadline Dec 7).

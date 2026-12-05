@@ -10,12 +10,13 @@
   },
   {
     "id": "M-02",
-    "channel": "text",
+    "channel": "voice",
     "from_name": "+91 88050 61290",
     "from_phone": "+91 88050 61290",
     "sent_at": "2026-12-03T18:55:00+05:30",
-    "text": "नमस्कार शेठ, मी रमेश पाटील, शिरूरहून बोलतोय. माझे पैसे कधी मिळणार?",
-    "note": "Marathi (voice note in the final demo): two Ramesh Patils in Shirur, so the agent must ask, not guess."
+    "text": "",
+    "note": "Real Marathi WhatsApp voice note: two Ramesh Patils in Shirur, so the agent must ask, not guess. Whisper mishears 'Patil' and 'Shirur', the agent still has to find them.",
+    "file": "voice_ramesh_marathi.ogg"
   },
   {
     "id": "M-03",
@@ -33,9 +34,9 @@
     "from_name": "Gupta Traders",
     "from_phone": "+91 98900 20202",
     "sent_at": "2026-12-03T19:20:00+05:30",
-    "file": "sale_note_lot412.png",
+    "file": "sale_chit_gupta_handwritten.jpeg",
     "text": "Lot 412 ka parchi",
-    "note": "Handwritten sale chit: ₹1,400/q is far below today's live Agmarknet price, and the buyer is over his credit limit: held."
+    "note": "Real handwritten sale chit, photographed on a phone: ₹1,400/q is far below today's live Agmarknet price, and the buyer is over the credit limit, so it is held."
   },
   {
     "id": "M-05",
@@ -55,5 +56,15 @@
     "sent_at": "2026-12-03T19:40:00+05:30",
     "text": "शेठ, माझा कांदा कधी विकणार? आज काय भाव चालू आहे?",
     "note": "Marathi text from a registered number: lot not sold yet, so the reply gives today's live onion prices."
+  },
+  {
+    "id": "M-07",
+    "channel": "voice",
+    "from_name": "Irfan Shaikh",
+    "from_phone": "+91 98810 66406",
+    "sent_at": "2026-12-03T19:50:00+05:30",
+    "file": "voice_irfan_hindi.ogg",
+    "text": "",
+    "note": "Real Hindi WhatsApp voice note: a farmer announces 35 bags of onion arriving on vehicle MH 17 AB 2290; the agent registers a new lot and replies in Hindi."
   }
 ]
