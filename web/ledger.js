@@ -50,10 +50,10 @@ async function load() {
   if (!tabs[tab]) tab = "lots";
   main.innerHTML = `
     <div class="kpis">
-      <div class="card kpi"><div class="k">Lots in the yard</div><div class="v">${lots.length}</div><div class="d">${lots.filter((l) => l.status !== "paid").length} not yet paid</div></div>
-      <div class="card kpi"><div class="k">Advances given to farmers</div><div class="v">${inr(advances)}</div><div class="d">recovered from payouts, max 50% each</div></div>
-      <div class="card kpi"><div class="k">Buyers owe</div><div class="v">${inr(owed)}</div><div class="d">across ${Object.keys(s.buyers).length} buyers</div></div>
-      <div class="card kpi"><div class="k">Replies sent</div><div class="v">${paid}</div><div class="d">after approval</div></div>
+      <div class="card kpi green"><div class="ki">${icon("layers")}</div><div class="k">Lots in the yard</div><div class="v">${lots.length}</div><div class="d">${lots.filter((l) => l.status !== "paid").length} not yet paid</div></div>
+      <div class="card kpi gold"><div class="ki">${icon("rupee")}</div><div class="k">Advances given to farmers</div><div class="v">${inr(advances)}</div><div class="d">recovered from payouts, max 50% each</div></div>
+      <div class="card kpi blue"><div class="ki">${icon("users")}</div><div class="k">Buyers owe</div><div class="v">${inr(owed)}</div><div class="d">across ${Object.keys(s.buyers).length} buyers</div></div>
+      <div class="card kpi rose"><div class="ki">${icon("send")}</div><div class="k">Replies sent</div><div class="v">${paid}</div><div class="d">after approval</div></div>
     </div>
     <div class="tabs">${Object.entries(tabs).map(([k, [label, n]]) => `<button class="tab ${k === tab ? "active" : ""}" data-tab="${k}">${label} · ${n}</button>`).join("")}</div>
     <div class="card" style="overflow-x:auto">${tabs[tab][2](s)}</div>`;

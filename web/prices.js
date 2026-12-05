@@ -86,10 +86,10 @@ async function load() {
       <div class="tabs"><button class="tab ${view === "chart" ? "active" : ""}" data-v="chart">Chart</button><button class="tab ${view === "table" ? "active" : ""}" data-v="table">Table</button></div>
     </div>
     <div class="kpis">
-      <div class="card kpi"><div class="k">Median modal price</div><div class="v">${inr(r.median_modal)}</div><div class="d">per quintal · ${esc(r.date)}</div></div>
-      <div class="card kpi"><div class="k">Typical range (10th–90th)</div><div class="v" style="font-size:22px">${inr(r.p10_modal)} – ${inr(r.p90_modal)}</div><div class="d">modal prices across markets</div></div>
-      <div class="card kpi"><div class="k">Markets reporting</div><div class="v">${r.markets.length}</div><div class="d">Pune, Ahmednagar, Nashik districts</div></div>
-      <div class="card kpi"><div class="k">Agent holds a sale if</div><div class="v" style="font-size:22px">&lt; ${inr(low)} or &gt; ${inr(high)}</div><div class="d">below 75% or above 140% of the median</div></div>
+      <div class="card kpi green"><div class="ki">${icon("trend")}</div><div class="k">Median modal price</div><div class="v">${inr(r.median_modal)}</div><div class="d">per quintal · ${esc(r.date)}</div></div>
+      <div class="card kpi blue"><div class="ki">${icon("scale")}</div><div class="k">Typical range (10th–90th)</div><div class="v" style="font-size:22px">${inr(r.p10_modal)} – ${inr(r.p90_modal)}</div><div class="d">modal prices across markets</div></div>
+      <div class="card kpi gold"><div class="ki">${icon("layers")}</div><div class="k">Markets reporting</div><div class="v">${r.markets.length}</div><div class="d">Pune, Ahmednagar, Nashik districts</div></div>
+      <div class="card kpi rose"><div class="ki">${icon("hold")}</div><div class="k">Agent holds a sale if</div><div class="v" style="font-size:22px">&lt; ${inr(low)} or &gt; ${inr(high)}</div><div class="d">below 75% or above 140% of the median</div></div>
     </div>
     ${view === "chart" ? chart(r) : table(r)}
     <div class="note">Source: ${esc(r.source)}${r.fetched_at ? ` · fetched ${esc(new Date(r.fetched_at).toLocaleString("en-IN"))}` : ""}. Prices are cached for 3 hours; if the API is down the agent falls back to the last saved snapshot.</div>`;

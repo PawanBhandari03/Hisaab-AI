@@ -52,10 +52,10 @@ async function load() {
 
   main.innerHTML = `
     <div class="kpis">
-      <div class="card kpi"><div class="k">Waiting for approval</div><div class="v">${pending.length}</div><div class="d">ready, checked by the agent</div></div>
-      <div class="card kpi"><div class="k">Farmer payouts waiting</div><div class="v">${inr(payable)}</div><div class="d">net, after deductions</div></div>
-      <div class="card kpi"><div class="k">Need a person</div><div class="v">${attention.length}</div><div class="d">questions and held cases</div></div>
-      <div class="card kpi"><div class="k">Decided today</div><div class="v">${decided.length}</div><div class="d">approved or rejected</div></div>
+      <div class="card kpi green"><div class="ki">${icon("approve")}</div><div class="k">Waiting for approval</div><div class="v">${pending.length}</div><div class="d">ready, checked by the agent</div></div>
+      <div class="card kpi gold"><div class="ki">${icon("rupee")}</div><div class="k">Farmer payouts waiting</div><div class="v">${inr(payable)}</div><div class="d">net, after deductions</div></div>
+      <div class="card kpi rose"><div class="ki">${icon("question")}</div><div class="k">Need a person</div><div class="v">${attention.length}</div><div class="d">questions and held cases</div></div>
+      <div class="card kpi blue"><div class="ki">${icon("clock")}</div><div class="k">Decided today</div><div class="v">${decided.length}</div><div class="d">approved or rejected</div></div>
     </div>
     <section class="queue">
       <h2 style="font-size:16px">Ready to approve</h2>
