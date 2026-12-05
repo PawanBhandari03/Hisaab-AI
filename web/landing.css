@@ -55,14 +55,13 @@ svg.ic .fill { fill: var(--gold); stroke: none; }
 .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 40px; }
 
 /* phone + slip */
-.stage { position: relative; min-height: 600px; }
-.phone { position: absolute; top: 0; left: 2%; width: 84%; border-radius: 34px; padding: 10px; background: #0f3a2c; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 40px 80px rgba(0, 0, 0, .45); }
-.phone-in { border-radius: 26px; overflow: hidden; background: #efe9dc; color: var(--ink); }
-.wa-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #0b5a41; color: #fff; }
+.stage { position: relative; }
+.combo { width: 100%; max-width: 500px; margin-left: auto; border-radius: 18px; overflow: hidden; background: #efe9dc; color: var(--ink); box-shadow: 0 30px 70px rgba(0, 0, 0, .4); }
+.wa-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: #0b5a41; color: #fff; }
 .wa-head .av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--head); background: #cfe9d9; color: #0b5a41; }
 .wa-head b { display: block; font-size: 14.5px; line-height: 1.2; }
 .wa-head small { opacity: .75; font-size: 12px; }
-.chat { padding: 18px 14px 22px; display: grid; gap: 10px; background-image: radial-gradient(rgba(11, 90, 65, .06) 1.2px, transparent 1.2px); background-size: 16px 16px; }
+.chat { padding: 20px 18px 24px; display: grid; gap: 10px; background-image: radial-gradient(rgba(11, 90, 65, .06) 1.2px, transparent 1.2px); background-size: 16px 16px; }
 .b-in, .b-out { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; box-shadow: 0 1px 1px rgba(0, 0, 0, .08); }
 .b-in { background: #fff; border-top-left-radius: 4px; justify-self: start; }
 .b-out { background: #d9f6c3; border-top-right-radius: 4px; justify-self: end; }
@@ -77,8 +76,9 @@ svg.ic .fill { fill: var(--gold); stroke: none; }
 .voice time { font-size: 11.5px; color: #6a7f75; }
 .heard { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #d8d2c2; font-size: 13px; color: var(--ink-2); }
 
-.slip { z-index: 5; position: absolute; right: -2%; bottom: -8px; width: 66%; background: #fffdf7; color: var(--ink); border-radius: 18px; padding: 22px 24px 20px; box-shadow: 0 30px 60px rgba(0, 0, 0, .4); 
- }
+.slip { background: #fffdf7; color: var(--ink); padding: 22px 26px 24px; }
+.join { display: flex; align-items: center; gap: 12px; padding: 0 26px; height: 34px; background: var(--g-800); color: #bfe3d2; font: 600 12px var(--head); letter-spacing: .1em; text-transform: uppercase; }
+.join::before, .join::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .22); }
 .slip-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .slip-top b { font: 800 14px var(--head); letter-spacing: -.01em; }
 .tag-ready { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #067647; background: #e3f6ec; border-radius: 999px; padding: 4px 11px; }
@@ -241,7 +241,7 @@ h3, h4, .cta h2, .slip b, .brand b { word-spacing: .06em; }
 /* ───────── responsive ───────── */
 @media (max-width: 1100px) {
   .hero-grid { grid-template-columns: 1fr; gap: 24px; padding-bottom: 72px; }
-  .stage { min-height: 600px; max-width: 560px; margin: 24px auto 0; width: 100%; }
+  .combo { margin: 24px auto 0; }
   .inputs { grid-template-columns: 1fr 1fr; }
   .prices { grid-template-columns: repeat(3, 1fr); }
   .prob { grid-template-columns: 1fr; gap: 40px; } .prob .head { position: static; }
@@ -259,7 +259,6 @@ h3, h4, .cta h2, .slip b, .brand b { word-spacing: .06em; }
   .nav .btn { padding: 11px 16px; font-size: 13px; } .nav .btn svg { display: none; }
   .nav-in { height: 64px; padding: 0 20px; } .nav-links { display: none; } .brand small { display: none; }
   .hero { padding-top: 120px; } .stats-in { grid-template-columns: 1fr 1fr; } .stat { padding: 24px 8px 24px 20px; } .stat:nth-child(odd) { border-left: 0; padding-left: 0; } .stat:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, .1); }
-  .stage { min-height: 640px; } .phone { width: 92%; left: 0; } .slip { width: 82%; } 
   .inputs, .gloss { grid-template-columns: 1fr; } .prices { grid-template-columns: 1fr 1fr; }
   .tpanel, .rrow { padding: 24px; } .rrow { grid-template-columns: 48px 1fr; gap: 16px; } .rrow .ri { width: 48px; height: 48px; font-size: 24px; }
   .table th, .table td { padding: 14px 12px; font-size: 13.5px; } .io { padding: 18px; }
