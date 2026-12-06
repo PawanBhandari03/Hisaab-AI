@@ -193,6 +193,6 @@ message (text / voice / photo / PDF / CSV)
 1. ~~Public deployment~~ Done Dec 5: live on Render at https://hisabai-oiap.onrender.com. Tested: all 7 demo messages, voice notes play, uploads ask for the passcode.
 2. ~~UI redesign (landing page and workspace)~~ Done Dec 5. App pages (Approvals, Ledger, Market prices, Activity) wait for Pawan's page-by-page feedback.
 3. Pawan checks everything with `walkthrough.md` and reports anything wrong.
-4. Demo video: done (about 4:41, voiceover, captions, end card); Pawan uploads it to YouTube as unlisted and submits the link.
+4. Demo video: done (about 4:41, voiceover, captions, end card); uploaded to YouTube (unlisted): https://youtu.be/bjVzjrCZBMA
 5. Submission form on Luma (deadline Dec 7): GitHub link, video link, pitch deck, team name, leader name and email.
 6. After the hackathon: rotate the API keys that were shown in screenshots; optionally add a keep-alive ping so the free Render instance does not sleep during judging.

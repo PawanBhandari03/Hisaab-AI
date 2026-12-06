@@ -6,6 +6,7 @@ Team **SoloDolo** (Pawan Bhandari, team leader) · Infer-a-Thon (Superlinked × 
 |---|---|
 | **Live demo** | https://hisabai-oiap.onrender.com (free hosting: the first visit after a quiet spell takes about a minute to wake up) |
 | **Judge passcode** | `Hisabai` (also shown on the landing page and in the New message box, and applied automatically) |
+| **Demo video** | https://youtu.be/bjVzjrCZBMA (4:41) |
 | **Code** | https://github.com/PawanBhandari03/Hisaab-AI (MIT) |
 | **Pitch deck** | [Hisaab-AI-pitch-deck.pdf](Hisaab-AI-pitch-deck.pdf) · [.pptx](Hisaab-AI-pitch-deck.pptx) |
 | **Check it yourself** | [walkthrough.md](walkthrough.md): a 65-point check list, about 15 minutes |
