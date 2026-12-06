@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/landing.css?v=12">
+  <link rel="stylesheet" href="/static/landing.css?v=13">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -218,9 +218,11 @@
         const r = await (await fetch(`/api/prices/${c}`)).json();
         if (!r.available) return "";
         const v = "₹" + Math.round(r.median_modal).toLocaleString("en-IN");
-        return `<a class="price rv in" href="/prices#${c}"><div class="k">${c}<i>${r.markets.length} markets</i></div><div class="v">${v}</div><div class="d">per quintal · ${r.date}</div></a>`;
+        return `<a class="price rv in" href="/prices#${c}"><div class="k">${c}<i>${r.markets.length} ${r.markets.length === 1 ? 'market' : 'markets'}</i></div><div class="v">${v}</div><div class="d">per quintal · ${r.date}</div></a>`;
       } catch { return ""; }
     }));
+    const shown = cards.filter(Boolean).length;
+    if (shown) document.getElementById("lprices").style.setProperty("--n", shown);
     document.getElementById("lprices").innerHTML = cards.join("") || '<div class="price"><div class="k">Prices unavailable right now</div></div>';
   })();
 </script>
