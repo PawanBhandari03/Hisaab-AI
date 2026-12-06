@@ -1,4 +1,4 @@
-/* Hisaab AI landing page. Standalone: it does not use style.css. */
+/* Hisaab-AI landing page. Standalone: it does not use style.css. */
 :root {
   --g-950: #04201a; --g-900: #062a1f; --g-800: #0a3d2c; --g-700: #0c5a40; --g-600: #0f7a54; --g-500: #16a06f;
   --g-100: #d9efe5; --g-50: #eef8f3;
@@ -25,7 +25,7 @@ svg.ic .fill { fill: var(--gold); stroke: none; }
 .brand { display: inline-flex; align-items: center; gap: 12px; }
 .brand img { width: 42px; height: 42px; display: block; }
 .brand b { display: block; font: 800 22px/1 var(--head); letter-spacing: -.03em; }
-.brand b i { font-style: normal; color: var(--gold); margin-left: 4px; }
+.brand b i { font-style: normal; color: var(--gold); }
 .brand small { display: block; font: 500 11.5px/1 var(--font); letter-spacing: .02em; margin-top: 5px; opacity: .65; }
 
 /* ───────── navigation: a straight bar ───────── */
@@ -260,3 +260,12 @@ h3, h4, .cta h2, .slip b, .brand b { word-spacing: .06em; }
 
 .cta .tryown { font-size: 15px; color: #cfe6da; margin-top: 18px; max-width: 560px; }
 .cta .tryown b { color: #f5b53d; font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 6px; }
+
+/* ───────── one section per window ───────── */
+.hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 96px 0 0; }
+.hero > .wrap { width: 100%; }
+.hero-grid { padding-bottom: 56px; }
+.sec { min-height: 100vh; display: flex; align-items: center; padding: 110px 0 80px; }
+.sec > .wrap { width: 100%; }
+.cta-sec { min-height: calc(100vh - 140px); display: flex; align-items: center; padding: 96px 0 40px; }
+.cta-sec > .wrap { width: 100%; }

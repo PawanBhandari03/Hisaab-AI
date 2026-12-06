@@ -1,4 +1,4 @@
-# Hisaab AI web app. Works on Railway and Render (both set PORT).
+# Hisaab-AI web app. Works on Railway and Render (both set PORT).
 FROM python:3.12-slim
 
 # ffmpeg turns WhatsApp voice notes (Opus/ogg) into WAV for speech-to-text.

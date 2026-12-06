@@ -1,4 +1,4 @@
-/* Hisaab AI design system: one spacing scale, one type scale, one set of tokens for every page. */
+/* Hisaab-AI design system: one spacing scale, one type scale, one set of tokens for every page. */
 :root {
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
   --r1: 8px; --r2: 12px; --r3: 16px; --r4: 24px;
@@ -509,7 +509,7 @@ details.fold pre { margin: 0; padding: var(--s4); max-height: 460px; overflow: a
    ========================================================================================= */
 .logo { width: 36px; height: 36px; border-radius: 10px; background: none; box-shadow: 0 4px 12px rgba(8, 87, 61, .25); display: block; }
 .logo-name { font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
-.logo-name .ai { color: var(--accent); margin-left: 3px; }
+.logo-name .ai { color: var(--accent); }
 
 /* dark sidebar */
 .sidebar { background: var(--grad-dark); border-right: 0; color: #b9d3c7; }
@@ -634,7 +634,6 @@ h1, h2, h3, .logo-name, .kpi .v, .patti-net .v { font-family: var(--head); }
 .logo-row { gap: 12px; padding: 0 var(--s2); }
 .logo { width: 42px; height: 42px; border-radius: 0; box-shadow: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .3)); }
 .logo-name { font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: -.03em; word-spacing: .06em; }
-.logo-name .ai { margin-left: 4px; }
 .logo-tag { font-size: 11.5px; margin-top: 5px; letter-spacing: .02em; }
 .page-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -.025em; word-spacing: .06em; }
 

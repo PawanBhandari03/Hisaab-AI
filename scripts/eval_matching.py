@@ -5,7 +5,7 @@ village), and messy queries generated from it: Devanagari script, nicknames, alt
 father's names. Each query has a known right answer: one farmer, or "ask" when the details fit several.
 
 Compares three matchers on the same queries:
-  1. Hisaab AI: Qwen3-Reranker-4B (SIE) + first-name, village and father checks + margin → match or ask
+  1. Hisaab-AI: Qwen3-Reranker-4B (SIE) + first-name, village and father checks + margin → match or ask
   2. Same rules, but plain fuzzy string similarity instead of the reranker
   3. Reranker alone: always take the top-scoring farmer, no rules
 
@@ -120,7 +120,7 @@ def main() -> int:
     real_score = sie.score
     tallies: dict[str, dict[str, int]] = {}
     per_form: dict[str, dict[str, int]] = {}
-    for label in ("Hisaab AI (reranker + rules)", "Same rules, fuzzy string match", "Reranker alone, no rules"):
+    for label in ("Hisaab-AI (reranker + rules)", "Same rules, fuzzy string match", "Reranker alone, no rules"):
         t = tallies.setdefault(label, {"right": 0, "asked unnecessarily": 0, "WRONG FARMER": 0})
         sie.score = fuzzy_score(list(farmers.values())) if "fuzzy" in label else real_score
         for q in qs:
@@ -151,7 +151,7 @@ def main() -> int:
     print(f"{'Matcher':<34} {'Right':>8} {'Asked unnecessarily':>21} {'Wrong farmer':>14}")
     for label, t in tallies.items():
         print(f"{label:<34} {t['right'] / n:>8.0%} {t['asked unnecessarily'] / n:>21.0%} {t['WRONG FARMER'] / n:>14.0%}")
-    print("\nHisaab AI by query type:")
+    print("\nHisaab-AI by query type:")
     for form, p in per_form.items():
         print(f"  {form:<34} {p['right']}/{p['total']}")
     out = Path(__file__).resolve().parent.parent / "data" / f"eval_matching_seed{SEED}.json"

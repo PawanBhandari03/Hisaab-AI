@@ -3,7 +3,7 @@
  "queries": 125,
  "should_ask": 19,
  "results": {
-  "Hisaab AI (reranker + rules)": {
+  "Hisaab-AI (reranker + rules)": {
    "right": 123,
    "asked unnecessarily": 2,
    "WRONG FARMER": 0

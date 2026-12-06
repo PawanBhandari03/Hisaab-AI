@@ -1,4 +1,4 @@
-# Hisaab AI: project overview and build log
+# Hisaab-AI: project overview and build log
 
 A living document: what we are building, how, with which models and tools, the deadlines, and what has been done so far.
 
@@ -16,7 +16,7 @@ A living document: what we are building, how, with which models and tools, the d
 | Dec 12 | Mentoring round for shortlisted teams |
 | Dec 20 | Final judging (top 5 teams per track) |
 
-### What Track 1 requires, and where Hisaab AI covers it
+### What Track 1 requires, and where Hisaab-AI covers it
 
 | Requirement | How we meet it |
 |---|---|
@@ -31,7 +31,7 @@ A living document: what we are building, how, with which models and tools, the d
 
 ## 2. The idea in one paragraph
 
-Farmers sell their crops through commission agents at wholesale markets. Every evening the agent's WhatsApp fills with voice notes in Marathi and Hindi, photos of weighbridge slips, handwritten sale notes and bank exports, and a clerk retypes them all to work out each farmer's payout. **Hisaab AI** ("hisaab" = settling the accounts) reads those messages, matches them to the right farmer and buyer, checks the deal against the agent's rules and today's live government market price, and drafts the payout slip and a reply in the farmer's language. Unclear cases become questions; anything that moves money waits for the agent's approval.
+Farmers sell their crops through commission agents at wholesale markets. Every evening the agent's WhatsApp fills with voice notes in Marathi and Hindi, photos of weighbridge slips, handwritten sale notes and bank exports, and a clerk retypes them all to work out each farmer's payout. **Hisaab-AI** ("hisaab" = settling the accounts) reads those messages, matches them to the right farmer and buyer, checks the deal against the agent's rules and today's live government market price, and drafts the payout slip and a reply in the farmer's language. Unclear cases become questions; anything that moves money waits for the agent's approval.
 
 ## 3. Architecture
 
@@ -153,7 +153,7 @@ message (text / voice / photo / PDF / CSV)
   - Tested in Docker on this machine: with no keys, the voice notes, photos and payout replay from the shipped cache; with keys, all 7 messages give the expected result, approving M-03 moves M-04 to held, and an upload without the passcode is refused.
 
 - **Dec 5: UI redesign, round 1 (landing page and workspace).** Pawan reviewed the pages and found the UI too plain and the logo inconsistent.
-  - **Logo.** New mark: an open ledger book with a rupee coin and a tick. One lockup (icon, "Hisaab AI" in Plus Jakarta Sans, tagline) now used in the landing nav, the app sidebar and the footer, so it looks the same everywhere.
+  - **Logo.** New mark: an open ledger book with a rupee coin and a tick. One lockup (icon, "Hisaab-AI" in Plus Jakarta Sans, tagline) now used in the landing nav, the app sidebar and the footer, so it looks the same everywhere.
   - **Landing page rewritten** (`web/index.html` + `web/landing.css`, standalone). Full-width dark nav; full-bleed dark hero with a phone chat and a payout receipt; "One inbox" section; the problem as a numbered list; a six-step flow diagram (model steps in green, plain-Python steps in gold, joined by a dashed line); the safety panel as a three-attempt timeline next to three aligned rows; live prices; models as a table of rows; comparison table; glossary with Devanagari words; scroll-in animation; mobile layout.
   - **Icons.** The generic line icons were replaced by a custom set drawn for the product (voice, chit, sheet, read, match, coin, stamp and so on).
   - **Workspace.** The agent's work is now shown step by step while it runs (six steps light up in turn, minimum 3.6 s so it reads well on video); inbox rows are compact (a dot for new, a badge only once processed); the payout slip is shown as a receipt; and a first visit with an untouched inbox processes M-01 and M-03 by itself so the desk is never empty.
@@ -185,6 +185,7 @@ message (text / voice / photo / PDF / CSV)
 - **Dec 6: final check and fixes.** Re-ran everything after the new features: selfcheck 31/31, browser click-through **65/65 with no JavaScript errors** (now also covers adding a farmer in the Ledger). Found and fixed: hovering the prices chart header threw an error; the Reset confirmation used the browser's `confirm()` box (can be blocked) and is now an in-page dialog that also replays the first-visit run; the workspace no longer errors if the books are reset while a case is open. Pitch deck data re-verified against the code and data files (corrected: 15 villages, and what bge-m3 does). Video script extended with a "why we are better than other teams" scene and the tech stack (about 4:30).
 
 - **Dec 6: demo video made.** `Hisaab-AI-demo-video.mp4` (1920×1080, 4:48, about 43 MB, kept out of git). Recorded automatically from the app in demo mode with a visible cursor, one scene per section of `video-script.md`; narration by a free neural US male voice (edge-tts, `en-US-AndrewNeural`); intro and end cards and the proof slides come from the pitch deck; loudness normalised to −16 LUFS. Scene 7 uses a farmer that is not in the sample books, so the typed message matches only the one just added.
+- **Dec 6: renamed to Hisaab-AI; video redone.** The product name is now written "Hisaab-AI" (with a hyphen) in the app, landing page, docs, scripts, deck and video. The landing page now shows one section per full window. In the video the slow zoom on slides is replaced by a quick settle, the landing scenes jump section by section, and all scenes were re-recorded with the new logo. The live site URL (hisabai-oiap.onrender.com) is unchanged because the Render service name cannot be renamed without a new URL.
 
 ## 7. Next steps
 

@@ -1,4 +1,4 @@
-"""Hisaab AI web app: inbox → cases → approvals, over the pipeline. Run: python -m hisaab.app"""
+"""Hisaab-AI web app: inbox → cases → approvals, over the pipeline. Run: python -m hisaab.app"""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def _need_live() -> None:
         raise HTTPException(401, "passcode: this needs live AI models. Enter the demo passcode to continue.")
 
 
-app = FastAPI(title="Hisaab AI")
+app = FastAPI(title="Hisaab-AI")
 app.add_middleware(DemoMode)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 

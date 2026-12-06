@@ -1,4 +1,4 @@
-# Hisaab AI: demo video script
+# Hisaab-AI: demo video script
 
 Target length: about 4 minutes 30 seconds (the organisers allow 7 minutes at most; shorter is better). Voice: male, American English, calm and clear. About 680 spoken words.
 
@@ -11,7 +11,7 @@ Each scene has the **screen** (what is recorded) and the **voiceover** (what is 
 **Screen:** the landing page top, slow zoom on the chat and the payout slip.
 
 **Voiceover:**
-Hi, I'm Pawan Bhandari, and this is Hisaab AI, built by Team SoloDolo for Infer-a-Thon, Track One: Agentic Businesses in India. Every evening, a commission agent in an Indian mandi gets a flood of WhatsApp: voice notes in Marathi and Hindi, photos of handwritten chits and weighbridge slips, bank exports. A clerk retypes all of it to work out what each farmer is owed. Hisaab AI does that work, and it is live right now.
+Hi, I'm Pawan Bhandari, and this is Hisaab-AI, built by Team SoloDolo for Infer-a-Thon, Track One: Agentic Businesses in India. Every evening, a commission agent in an Indian mandi gets a flood of WhatsApp: voice notes in Marathi and Hindi, photos of handwritten chits and weighbridge slips, bank exports. A clerk retypes all of it to work out what each farmer is owed. Hisaab-AI does that work, and it is live right now.
 
 ## 2. How it works (0:25 – 0:50) · landing page, "How it works" and "Safety"
 
@@ -60,14 +60,14 @@ And you can use your own data. Add a farmer, a buyer, or a lot in the ledger. Th
 **Screen:** the safety panel, then the deck slide with the accuracy chart (three methods side by side), then the deck slide listing the extras.
 
 **Voiceover:**
-Many teams will tackle this same problem, so here is what sets Hisaab AI apart. First, it is built on real messages, not clean samples: real voice notes and real handwriting. Second, it is measured. On a fresh set of one hundred twenty-five messy queries it paid zero wrong farmers, and it asks when it should, while the reranker alone paid thirty-two wrong. Third, the rules decide in code, using live government prices and buyer credit, so money is never a model's guess. Fourth, we caught real translation mistakes, like onion turned into garlic, and block them before they reach a farmer. And it is a complete, deployed product: approvals, an audit log, your own data, PDF input, and a demo that costs nothing to run. Thirty-one automatic checks and the browser tests all pass.
+Many teams will tackle this same problem, so here is what sets Hisaab-AI apart. First, it is built on real messages, not clean samples: real voice notes and real handwriting. Second, it is measured. On a fresh set of one hundred twenty-five messy queries it paid zero wrong farmers, and it asks when it should, while the reranker alone paid thirty-two wrong. Third, the rules decide in code, using live government prices and buyer credit, so money is never a model's guess. Fourth, we caught real translation mistakes, like onion turned into garlic, and block them before they reach a farmer. And it is a complete, deployed product: approvals, an audit log, your own data, PDF input, and a demo that costs nothing to run. Thirty-one automatic checks and the browser tests all pass.
 
 ## 9. Tech and close (4:10 – 4:30) · landing call to action, then the closing title card
 
 **Screen:** the landing call to action, then the closing title card with the live link, GitHub link and passcode.
 
 **Voiceover:**
-Under the hood: Python and FastAPI, ten models on Superlinked's SIE, live prices from data dot gov dot in, and a Gemini fallback, packaged with Docker and deployed on Render, open source under MIT. Hisaab AI: safe where it must be exact, flexible where messages are messy. Thank you.
+Under the hood: Python and FastAPI, ten models on Superlinked's SIE, live prices from data dot gov dot in, and a Gemini fallback, packaged with Docker and deployed on Render, open source under MIT. Hisaab-AI: safe where it must be exact, flexible where messages are messy. Thank you.
 
 ---
 

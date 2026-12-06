@@ -1,11 +1,11 @@
-# Hisaab AI: the AI back-office for India's farm-produce markets
+# Hisaab-AI: the AI back-office for India's farm-produce markets
 
 **Live demo:** https://hisabai-oiap.onrender.com (free hosting: the first visit after a quiet spell takes about a minute to wake up).
 
 - **Workflow:** In India's wholesale crop markets (*mandis*), commission agents (*arhtiyas*) sell farmers' produce to buyers and settle up with the farmer, deducting commission, labour, fees and any advance. Today a clerk retypes WhatsApp voice notes, weighbridge slips, handwritten sale notes and bank exports into a ledger or app by hand, every evening.
 - **Input:** WhatsApp-style messages: Hindi and Marathi voice notes, Hinglish and Devanagari texts, photos of printed weighbridge slips and handwritten sale notes, and UPI or bank CSV exports.
-- **Action:** Hisaab AI reads each message and turns it into typed records (farmer, crop, bags, kg, ₹/quintal). It matches messy names to the farmer and buyer ledger and checks the deal against the agent's rules and **today's live government market price** (Agmarknet). Then it drafts the farmer's payout slip and a reply in the farmer's own language. Payouts wait for human approval; unclear cases become questions.
-- **Proof:** `python scripts/selfcheck.py` runs all seven demo messages (including two real WhatsApp voice notes and a real handwritten chit) through the real agent and asserts 31 results: statuses, the ₹72,845 payout, the held sale, the matched payments, the new arrival and the ledger afterwards (31/31 pass). `python scripts/eval_matching.py` measures farmer matching on a 50-farmer roster with same-name collisions: on an unseen set Hisaab AI picks the right farmer or rightly asks **100%** of the time with **0 wrong payments**, where the reranker alone would pay the wrong farmer 26% of the time. Every payout is computed in code, never by an LLM. Every outgoing message is checked by an SIE guard model and by a check that its numbers match the payout slip.
+- **Action:** Hisaab-AI reads each message and turns it into typed records (farmer, crop, bags, kg, ₹/quintal). It matches messy names to the farmer and buyer ledger and checks the deal against the agent's rules and **today's live government market price** (Agmarknet). Then it drafts the farmer's payout slip and a reply in the farmer's own language. Payouts wait for human approval; unclear cases become questions.
+- **Proof:** `python scripts/selfcheck.py` runs all seven demo messages (including two real WhatsApp voice notes and a real handwritten chit) through the real agent and asserts 31 results: statuses, the ₹72,845 payout, the held sale, the matched payments, the new arrival and the ledger afterwards (31/31 pass). `python scripts/eval_matching.py` measures farmer matching on a 50-farmer roster with same-name collisions: on an unseen set Hisaab-AI picks the right farmer or rightly asks **100%** of the time with **0 wrong payments**, where the reranker alone would pay the wrong farmer 26% of the time. Every payout is computed in code, never by an LLM. Every outgoing message is checked by an SIE guard model and by a check that its numbers match the payout slip.
 
 > Superlinked has permission to republish this project as an example.
 
@@ -25,7 +25,7 @@ Status: work in progress for the Infer-a-Thon (Superlinked × GeekRoom), Track 1
 
 ## Closest existing products
 
-**MandiGrow, Digital Bahi, Bharat Krishi Adat** digitize the arhtiya's ledger and payout slips, but someone still types every lot in by hand. **ZöTok** turns WhatsApp orders into ERP entries for FMCG distributors, a different supply chain. Hisaab AI removes the typing on the *farm-produce settlement* side. It also does what those tools don't: it checks each sale against the live market price, catches weight mismatches between documents, and replies to the farmer in their own language with a guard check on every message.
+**MandiGrow, Digital Bahi, Bharat Krishi Adat** digitize the arhtiya's ledger and payout slips, but someone still types every lot in by hand. **ZöTok** turns WhatsApp orders into ERP entries for FMCG distributors, a different supply chain. Hisaab-AI removes the typing on the *farm-produce settlement* side. It also does what those tools don't: it checks each sale against the live market price, catches weight mismatches between documents, and replies to the farmer in their own language with a guard check on every message.
 
 ## Running it
 
@@ -48,7 +48,7 @@ python scripts/eval_matching.py --seed 21   # farmer matching, a fresh unseen se
 
 | Farmer matching (50 farmers, 125 messy queries each) | Built-on set: right / wrong farmer | Unseen set: right / wrong farmer |
 |---|---|---|
-| **Hisaab AI**: reranker + name, village and father checks + spelling tie-break | **98% / 0%** | **100% / 0%** |
+| **Hisaab-AI**: reranker + name, village and father checks + spelling tie-break | **98% / 0%** | **100% / 0%** |
 | Same rules, fuzzy string match instead of the reranker | 84% / 2% | 90% / 0% |
 | Reranker alone, always take the top farmer | 85% / 15% | 74% / 26% |
 

@@ -57,7 +57,7 @@ function originalBlock(m) {
 function renderNew(m) {
   $("#detail").innerHTML = `<div class="case"><div class="card">
     <div class="case-top"><div><h2>${esc(m.from_name)}</h2><div class="meta">${CHANNEL_ICON[m.channel]} ${CHANNEL[m.channel]} · ${esc(m.id)} · received ${timeOf(m.sent_at)}</div></div>
-      <div class="case-actions"><button class="btn btn-primary" id="processBtn">${icon("play")}Process with Hisaab AI</button></div></div>
+      <div class="case-actions"><button class="btn btn-primary" id="processBtn">${icon("play")}Process with Hisaab-AI</button></div></div>
     <div class="original">${originalBlock(m)}${m.note ? `<div class="note">What this demo case shows: ${esc(m.note)}</div>` : ""}</div>
   </div>
   <div class="card case-empty"><div class="big">${icon("inbox")}</div><h3>Not processed yet</h3>
@@ -74,7 +74,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function renderWorking(m) {
   clearInterval(awTimer);
   $("#detail").innerHTML = `<div class="card agentwork">
-    <div class="aw-head"><div class="spinner"></div><div><h3>Hisaab AI is working on ${esc(m.id)}</h3><p>${esc(m.from_name)} · idle SIE models can take up to a minute to start.</p></div></div>
+    <div class="aw-head"><div class="spinner"></div><div><h3>Hisaab-AI is working on ${esc(m.id)}</h3><p>${esc(m.from_name)} · idle SIE models can take up to a minute to start.</p></div></div>
     <div class="aw-steps">${AW.map(([t, mdl], i) => `<div class="aw-step"><span class="n">${i + 1}</span><b>${t}</b><span class="mdl">${mdl}</span></div>`).join("")}</div></div>`;
   let i = 0;
   const tick = () => {

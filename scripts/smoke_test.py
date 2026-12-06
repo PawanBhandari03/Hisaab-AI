@@ -1,4 +1,4 @@
-"""Check which SIE capabilities work for Hisaab AI's inputs. Usage: python scripts/smoke_test.py [samples_dir]"""
+"""Check which SIE capabilities work for Hisaab-AI's inputs. Usage: python scripts/smoke_test.py [samples_dir]"""
 
 from __future__ import annotations
 

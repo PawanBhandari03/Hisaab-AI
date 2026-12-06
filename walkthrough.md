@@ -1,4 +1,4 @@
-# Walkthrough: how to check every part of Hisaab AI
+# Walkthrough: how to check every part of Hisaab-AI
 
 Use this file to test the whole product, page by page. Each section ends with a **Check** list: tick the boxes as you go. The full tour takes about 20 minutes.
 
@@ -77,7 +77,7 @@ While a message is processed, a six-step panel lights up in turn: Read → Under
 
 ### Process
 
-- Click a message, then **▶ Process with Hisaab AI**.
+- Click a message, then **▶ Process with Hisaab-AI**.
 - Or click **▶ Process inbox** (top right) to run all new messages one after another.
 - **↻ Re-run** processes a message again (use it for M-04, see below).
 
