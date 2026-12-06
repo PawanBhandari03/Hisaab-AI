@@ -161,7 +161,7 @@ Three tabs:
 - [ ] After approving M-07: a new lot **LOT-0416** (35 bags of onion) appears under Lots.
 - [ ] After approving M-05: buyer balances go down by the matched payments.
 - [ ] All three tabs open and show rows.
-- [ ] **＋ Add farmer** (e.g. Anil Deshmukh, Rahuri), then **＋ Add lot** for him, then send the message `Anil Deshmukh Rahuri, mera 30 bori pyaaz ka paisa kab milega` in **＋ New message**: the agent finds him and answers.
+- [ ] **＋ Add farmer** (e.g. Ganpat Lokhande, Otur), then **＋ Add lot** for him, then send the message `Ganpat Lokhande Otur se bol raha hu, aaj 30 bori pyaaz leke aa raha hu` in **＋ New message**: the agent finds him and answers.
 
 ---
 
