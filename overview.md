@@ -180,11 +180,13 @@ message (text / voice / photo / PDF / CSV)
 
 - **Dec 6: bigger books.** The sample data grew from 8 farmers, 3 buyers and 4 lots to **24 farmers, 8 buyers and 15 lots** (11 older lots, mostly paid) across 14 villages, 5 crops and 4 reply languages, so the Ledger looks like a real yard and judges' own messages have more to match against. No existing demo name, vehicle or bank name was touched. Selfcheck 31/31; demo cache rebuilt (56 replies); all seven messages re-verified.
 
+- **Dec 6: submission material.** Pitch deck written (`Hisaab-AI-pitch-deck.pptx` and `.pdf`, 13 slides: problem, solution, product, the two hard cases, payout, safety, ten SIE models, real data, measured accuracy, bonus features, close). Demo video script written (`video-script.md`, about 3:45, covers name and team, the SIE models, APIs, data, what is different, and the bonus features). The video itself is next, after the narration voice is chosen.
+
 ## 7. Next steps
 
 1. ~~Public deployment~~ Done Dec 5: live on Render at https://hisabai-oiap.onrender.com. Tested: all 7 demo messages, voice notes play, uploads ask for the passcode.
 2. ~~UI redesign (landing page and workspace)~~ Done Dec 5. App pages (Approvals, Ledger, Market prices, Activity) wait for Pawan's page-by-page feedback.
 3. Pawan checks everything with `walkthrough.md` and reports anything wrong.
-4. Demo video: Pawan screen-records once everything is done (Dec 6); it is then edited with an intro, page titles, animations and an ending.
+4. Demo video: script is ready; the screen recording is captured automatically from the live site, then edited with an intro, page titles, animations, a voiceover and an ending. The organisers allow 7 minutes at most; ours is about 3:45.
 5. Submission form, when the organisers open it (deadline Dec 7).
 6. After the hackathon: rotate the API keys that were shown in screenshots; optionally add a keep-alive ping so the free Render instance does not sleep during judging.
