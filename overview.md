@@ -178,6 +178,8 @@ message (text / voice / photo / PDF / CSV)
   - **Intent:** a near tie between two intents (less than 0.10 apart) is no longer "confident", so the LLM reader decides. Fixed "mera paisa kab milega" being read as an arrival.
   - **Warm-up** now starts all models at once, automatically; **Reject** and the passcode use an in-page box instead of the browser `prompt()`; the prices page has a bigger chart with sorting, an allowed-price band, bars view, district summary and CSV download.
 
+- **Dec 6: bigger books.** The sample data grew from 8 farmers, 3 buyers and 4 lots to **24 farmers, 8 buyers and 15 lots** (11 older lots, mostly paid) across 14 villages, 5 crops and 4 reply languages, so the Ledger looks like a real yard and judges' own messages have more to match against. No existing demo name, vehicle or bank name was touched. Selfcheck 31/31; demo cache rebuilt (56 replies); all seven messages re-verified.
+
 ## 7. Next steps
 
 1. ~~Public deployment~~ Done Dec 5: live on Render at https://hisabai-oiap.onrender.com. Tested: all 7 demo messages, voice notes play, uploads ask for the passcode.

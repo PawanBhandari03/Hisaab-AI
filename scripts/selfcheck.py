@@ -116,8 +116,8 @@ def main() -> int:
     check("books", "LOT-0412 weighed at 2,050 kg", lots["LOT-0412"]["net_kg"] == 2050, lots["LOT-0412"]["net_kg"])
     check("books", "held sale NOT recorded (LOT-0412 has no buyer)", not lots["LOT-0412"]["buyer_id"],
           lots["LOT-0412"]["buyer_id"])
-    check("books", "buyer balances reduced by the payments", sum(b["outstanding"] for b in buyers.values())
-          == 294550 - 159550, sum(b["outstanding"] for b in buyers.values()))
+    check("books", "buyer balances reduced by the payments", sum(b["outstanding"] for k, b in buyers.items() if k in ("B-201", "B-202", "B-203"))
+          == 294550 - 159550, sum(b["outstanding"] for k, b in buyers.items() if k in ("B-201", "B-202", "B-203")))
 
     width = max(len(w) for _, w, _, _ in results)
     for case_id, what, ok, note in results:
