@@ -1,5 +1,7 @@
 # Hisaab-AI: the AI back-office for India's farm-produce markets
 
+Code: https://github.com/PawanBhandari03/Hisaab-AI  ·  Live demo: https://hisabai-oiap.onrender.com (judge passcode: Hisabai)
+
 **Live demo:** https://hisabai-oiap.onrender.com (free hosting: the first visit after a quiet spell takes about a minute to wake up).
 
 - **Workflow:** In India's wholesale crop markets (*mandis*), commission agents (*arhtiyas*) sell farmers' produce to buyers and settle up with the farmer, deducting commission, labour, fees and any advance. Today a clerk retypes WhatsApp voice notes, weighbridge slips, handwritten sale notes and bank exports into a ledger or app by hand, every evening.
