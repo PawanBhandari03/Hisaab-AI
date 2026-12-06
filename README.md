@@ -78,7 +78,8 @@ For a lot of $q$ quintals at rate $r$ with $n$ bags:
 
 ```math
 \text{gross} = q \cdot r,\qquad
-\text{net} = \text{gross} - \tfrac{c}{100}\,\text{gross} - n\,(h + w) - \min\!\Big(\text{advance},\ \tfrac{a}{100}\,\text{payout}\Big)
+b = \text{gross} - \tfrac{c}{100}\,\text{gross} - n\,(h + w),\qquad
+\text{net} = b - \min\!\Big(\text{advance},\ \tfrac{a}{100}\,b\Big)
 ```
 
 with commission $c = 6\%$, labour $h = ₹12$ per bag, weighing $w = ₹3$ per bag and an advance-recovery cap $a = 50\%$ (all in [data/rules.yaml](data/rules.yaml)). Example, LOT-0413: $30.20 \times 2950 = ₹89{,}090$, commission ₹5,345, labour and weighing $60 \times 15 = ₹900$, advance ₹10,000, so **₹72,845** goes to the farmer.
