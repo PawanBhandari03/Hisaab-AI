@@ -158,6 +158,12 @@ async function loadTicker() {
   $("#ticker").innerHTML = `<span class="live">Live prices</span><span class="muted">Agmarknet · Maharashtra · median modal, ₹/quintal</span>${parts.join("") || '<span class="muted">unavailable right now</span>'}`;
 }
 
+// Start idle models quietly once per tab, so the first case is not slow. Ignored if a passcode is needed.
+if (!sessionStorage.hisaab_warmed) {
+  sessionStorage.hisaab_warmed = "1";
+  fetch("/api/warmup", { method: "POST" }).catch(() => {});
+}
+
 async function warmUp() {
   await api("/api/warmup", { method: "POST" });
   toast("Warming up SIE models in the background…");

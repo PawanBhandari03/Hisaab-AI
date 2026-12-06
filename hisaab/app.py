@@ -240,33 +240,50 @@ def prices(commodity: str) -> dict[str, Any]:
 _warm: dict[str, Any] = {"running": False, "done": []}
 
 
+def _start_warm() -> dict[str, Any]:
+    """Touch every model that a case uses, all at once, so cold ones start in parallel."""
+    if _warm["running"]:
+        return _warm
+    _warm.update(running=True, done=[])
+    jobs = [("translate_fast", lambda: sie.client().generate(model("translate_fast"), "<2mr> warm up",
+                                                              max_new_tokens=8)),
+            ("translate_good", lambda: sie.client().chat_completions(model("translate_good"), [
+                {"role": "user", "content": "Translate into Marathi: hello"}], max_completion_tokens=16)),
+            ("llm", lambda: sie.client().chat_completions(model("llm"), [{"role": "user", "content": "hi"}],
+                                                          max_completion_tokens=4)),
+            ("guard", lambda: sie.client().chat_completions(model("guard"), [{"role": "user", "content": "hi"}],
+                                                            max_completion_tokens=8))]
+    pending = [len(jobs)]
+    lock = threading.Lock()
+
+    def run(role: str, job: Any) -> None:
+        try:
+            job()
+            note = model(role)
+        except Exception as error:  # report and keep warming the others
+            note = f"{model(role)} failed: {str(error)[:80]}"
+        with lock:
+            _warm["done"].append(note)
+            pending[0] -= 1
+            if pending[0] == 0:
+                _warm["running"] = False
+
+    for role, job in jobs:
+        threading.Thread(target=run, args=(role, job), daemon=True).start()
+    return {"running": True, "done": []}
+
+
 @app.post("/api/warmup")
 def warmup() -> dict[str, Any]:
     """Cold SIE models can take a minute to start; touch each one before a demo."""
     _need_live()
-    if _warm["running"]:
-        return _warm
+    return _start_warm()
 
-    def run() -> None:
-        _warm.update(running=True, done=[])
-        jobs = [("translate_fast", lambda: sie.client().generate(model("translate_fast"), "<2mr> warm up",
-                                                                  max_new_tokens=8)),
-                ("translate_good", lambda: sie.client().chat_completions(model("translate_good"), [
-                    {"role": "user", "content": "Translate into Marathi: hello"}], max_completion_tokens=16)),
-                ("llm", lambda: sie.client().chat_completions(model("llm"), [{"role": "user", "content": "hi"}],
-                                                              max_completion_tokens=4)),
-                ("guard", lambda: sie.client().chat_completions(model("guard"), [{"role": "user", "content": "hi"}],
-                                                                max_completion_tokens=8))]
-        for role, job in jobs:
-            try:
-                job()
-                _warm["done"].append(model(role))
-            except Exception as error:  # report and keep warming the others
-                _warm["done"].append(f"{model(role)} failed: {str(error)[:80]}")
-        _warm["running"] = False
 
-    threading.Thread(target=run, daemon=True).start()
-    return {"running": True, "done": []}
+@app.on_event("startup")
+def _warm_on_start() -> None:
+    if not DEMO and env("SIE_API_KEY"):
+        _start_warm()
 
 
 @app.get("/api/warmup")
