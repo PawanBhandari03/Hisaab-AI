@@ -71,7 +71,7 @@ async function load() {
     load();
   }));
   $$("[data-reject]").forEach((b) => b.addEventListener("click", async () => {
-    const note = prompt("Why are you rejecting this? (optional)");
+    const note = await askText("Reject this case", "Why are you rejecting it? (optional)", "Reason", "Reject");
     if (note === null) return;
     try { await api(`/api/cases/${b.dataset.reject}/reject`, { method: "POST", body: form({ note }) }); toast("Rejected"); }
     catch (e) { toast(e.message, 5000); }

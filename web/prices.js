@@ -6,6 +6,7 @@ main.className = "page-body";
 const CROPS = ["Onion", "Potato", "Tomato", "Garlic", "Soyabean"];
 let crop = CROPS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "Onion";
 let view = "chart";
+const opt = { sort: "high", band: true, labels: true, errors: true };
 let rules = { low: 0.75, high: 1.4 };
 
 function niceTicks(lo, hi, n = 6) {
@@ -20,25 +21,68 @@ function niceTicks(lo, hi, n = 6) {
 
 const suspect = (m, r) => m.modal < r.median_modal * 0.2;
 
+const SORTS = { high: "Highest price first", low: "Lowest price first", spread: "Widest spread first", name: "Market name" };
+
+function ordered(r) {
+  const rows = r.markets.map((m, i) => ({ m, i })).filter(({ m }) => opt.errors || !suspect(m, r));
+  const by = { high: (a, b) => b.m.modal - a.m.modal, low: (a, b) => a.m.modal - b.m.modal,
+    spread: (a, b) => (b.m.max - b.m.min) - (a.m.max - a.m.min), name: (a, b) => a.m.market.localeCompare(b.m.market) };
+  return rows.sort(by[opt.sort]);
+}
+
+function controls(r) {
+  const sw = (k, label) => `<label class="sw"><input type="checkbox" data-opt="${k}" ${opt[k] ? "checked" : ""}><span>${label}</span></label>`;
+  return `<div class="chart-ctl">
+    <label class="sel">Sort <select data-sort>${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${opt.sort === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+    ${sw("band", "Allowed band")}${sw("labels", "Low / high labels")}${sw("errors", "Likely data-entry errors")}
+    <button class="btn btn-sm btn-ghost" data-csv>Download CSV</button></div>`;
+}
+
+function districts(r) {
+  const by = {};
+  r.markets.filter((m) => !suspect(m, r)).forEach((m) => { (by[m.district] ||= []).push(m.modal); });
+  const rows = Object.entries(by).map(([d, v]) => [d, v.reduce((a, b) => a + b, 0) / v.length, v.length]).sort((a, b) => b[1] - a[1]);
+  const best = rows[0], worst = rows[rows.length - 1];
+  return `<div class="dist-strip">${rows.map(([d, avg, n]) => `<div class="dchip"><b>${esc(d)}</b><span>${inr(avg)} avg · ${n} ${n === 1 ? "entry" : "entries"}</span></div>`).join("")}
+    ${best && worst && best !== worst ? `<div class="dchip hint">${esc(best[0])} pays ${(((best[1] / worst[1]) - 1) * 100).toFixed(0)}% more than ${esc(worst[0])} today</div>` : ""}</div>`;
+}
+
 function chart(r) {
-  const ms = r.markets;
-  const ticks = niceTicks(0, Math.max(...ms.map((m) => m.max)) * 1.02);
+  const list = ordered(r);
+  const med = r.median_modal, low = med * rules.low, high = med * rules.high;
+  const reach = Math.max(...list.map(({ m }) => m.max), high * (opt.band ? 1 : 0), med) * 1.04;
+  const ticks = niceTicks(0, reach);
   const top = ticks[ticks.length - 1];
   const x = (v) => `${((v / top) * 100).toFixed(2)}%`;
-  const med = r.median_modal;
-  return `<div class="card card-pad">
-    <div class="legend" style="margin-bottom:32px"><span><i class="lg-range"></i>Lowest to highest price in that market</span><span><i class="lg-dot"></i>Modal price (most trades)</span><span><i class="lg-med"></i>Median across markets: ${inr(med)}</span></div>
+  const bars = view === "bars";
+  const grid = ticks.map((t) => `<i class="gl" style="left:${x(t)}"></i>`).join("");
+  return `<div class="card card-pad chart-card">
+    <div class="chart-top"><div class="legend">
+      ${bars ? `<span><i class="lg-bar"></i>Modal price (most trades)</span>` : `<span><i class="lg-range"></i>Lowest to highest price</span><span><i class="lg-dot"></i>Modal price (most trades)</span>`}
+      <span><i class="lg-med"></i>Median ${inr(med)}</span>${opt.band ? `<span><i class="lg-band"></i>Agent allows ${inr(low)} – ${inr(high)}</span>` : ""}</div></div>
+    ${controls(r)}
     <div class="chart-wrap" id="chart">
-      ${ms.map((m, i) => `<div class="chart-row ${suspect(m, r) ? "suspect" : ""}" data-i="${i}">
-        <div class="chart-label">${esc(m.market)} <span class="dist">· ${suspect(m, r) ? "likely a data-entry error" : esc(m.district)}</span></div>
-        <div class="chart-track">
-          ${i === 0 ? `<div class="chart-median" style="left:${x(med)};height:${ms.length * 34}px"><span class="chart-median-label">median ${inr(med)}</span></div>` : ""}
-          <div class="chart-range" style="left:${x(m.min)};width:calc(${x(m.max)} - ${x(m.min)})"></div>
-          <div class="chart-dot" style="left:${x(m.modal)}"></div>
+      <div class="chart-row chart-head"><div></div><div class="chart-track"><span class="chart-median-label" style="left:${x(med)}">median ${inr(med)}</span></div><div></div></div>
+      ${list.map(({ m, i }) => `<div class="chart-row ${suspect(m, r) ? "suspect" : ""}" data-i="${i}">
+        <div class="chart-label"><b>${esc(m.market)}</b><span class="dist">${suspect(m, r) ? "likely a data-entry error" : esc(m.district)}</span></div>
+        <div class="chart-track">${grid}
+          ${opt.band ? `<div class="chart-band" style="left:${x(low)};width:calc(${x(high)} - ${x(low)})"></div>` : ""}
+          <div class="chart-median" style="left:${x(med)}"></div>
+          ${bars ? `<div class="chart-bar" style="width:${x(m.modal)}"></div>`
+            : `<div class="chart-range" style="left:${x(m.min)};width:calc(${x(m.max)} - ${x(m.min)})"></div><div class="chart-dot" style="left:${x(m.modal)}"></div>
+               ${opt.labels ? `<span class="rl" style="right:calc(100% - ${x(m.min)} + 8px)">${inr(m.min)}</span><span class="rl" style="left:calc(${x(m.max)} + 8px)">${inr(m.max)}</span>` : ""}`}
         </div>
-        <div class="chart-value">${inr(m.modal)}</div></div>`).join("")}
+        <div class="chart-value">${inr(m.modal)}<small class="${m.modal >= med ? "up" : "dn"}">${m.modal >= med ? "+" : ""}${((m.modal / med - 1) * 100).toFixed(0)}%</small></div></div>`).join("")}
       <div class="chart-axis"><div class="muted" style="font-size:11.5px">₹ per quintal (100 kg)</div><div class="chart-ticks">${ticks.map((t) => `<span style="left:${x(t)}">${t >= 1000 ? (t / 1000).toLocaleString("en-IN") + "k" : t}</span>`).join("")}</div><div></div></div>
-    </div></div>`;
+    </div>
+    ${districts(r)}</div>`;
+}
+
+function csv(r) {
+  const rows = [["Market", "District", "Min", "Modal", "Max"], ...r.markets.map((m) => [m.market, m.district, m.min, m.modal, m.max])];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.map((x) => x.map((c) => `"${c}"`).join(",")).join("\n")], { type: "text/csv" }));
+  a.download = `${crop.toLowerCase()}-prices.csv`; a.click();
 }
 
 function table(r) {
@@ -83,7 +127,7 @@ async function load() {
   main.innerHTML = `
     <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
       <div class="seg">${CROPS.map((c) => `<button class="filter ${c === crop ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}</div>
-      <div class="tabs"><button class="tab ${view === "chart" ? "active" : ""}" data-v="chart">Chart</button><button class="tab ${view === "table" ? "active" : ""}" data-v="table">Table</button></div>
+      <div class="tabs"><button class="tab ${view === "chart" ? "active" : ""}" data-v="chart">Range</button><button class="tab ${view === "bars" ? "active" : ""}" data-v="bars">Bars</button><button class="tab ${view === "table" ? "active" : ""}" data-v="table">Table</button></div>
     </div>
     <div class="kpis">
       <div class="card kpi green"><div class="ki">${icon("trend")}</div><div class="k">Median modal price</div><div class="v">${inr(r.median_modal)}</div><div class="d">per quintal · ${esc(r.date)}</div></div>
@@ -91,11 +135,14 @@ async function load() {
       <div class="card kpi gold"><div class="ki">${icon("layers")}</div><div class="k">Markets reporting</div><div class="v">${r.markets.length}</div><div class="d">Pune, Ahmednagar, Nashik districts</div></div>
       <div class="card kpi rose"><div class="ki">${icon("hold")}</div><div class="k">Agent holds a sale if</div><div class="v" style="font-size:22px">&lt; ${inr(low)} or &gt; ${inr(high)}</div><div class="d">below 75% or above 140% of the median</div></div>
     </div>
-    ${view === "chart" ? chart(r) : table(r)}
+    ${view === "table" ? table(r) : chart(r)}
     <div class="note">Source: ${esc(r.source)}${r.fetched_at ? ` · fetched ${esc(new Date(r.fetched_at).toLocaleString("en-IN"))}` : ""}. Prices are cached for 3 hours; if the API is down the agent falls back to the last saved snapshot.</div>`;
   wireCrops();
   $$("[data-v]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; load(); }));
-  if (view === "chart") tip = wireTooltip(r);
+  if (view !== "table") tip = wireTooltip(r);
+  $$("[data-opt]").forEach((c) => c.addEventListener("change", () => { opt[c.dataset.opt] = c.checked; load(); }));
+  $$("[data-sort]").forEach((s) => s.addEventListener("change", () => { opt.sort = s.value; load(); }));
+  $$("[data-csv]").forEach((b) => b.addEventListener("click", () => csv(r)));
 }
 
 function wireCrops() {

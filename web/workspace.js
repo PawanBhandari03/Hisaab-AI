@@ -231,7 +231,9 @@ async function processMsg(id) {
 
 async function decide(caseId, what) {
   try {
-    const body = what === "reject" ? form({ note: prompt("Why are you rejecting this? (optional)") || "" }) : form({ by: "agent" });
+    let note = "";
+    if (what === "reject") { note = await askText("Reject this case", "Why are you rejecting it? (optional)", "Reason", "Reject"); if (note === null) return; }
+    const body = what === "reject" ? form({ note }) : form({ by: "agent" });
     await api(`/api/cases/${caseId}/${what}`, { method: "POST", body });
     toast(what === "approve" ? "Approved: books updated and reply sent" : "Rejected");
   } catch (e) { toast(e.message, 5000); }

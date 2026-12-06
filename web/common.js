@@ -69,12 +69,31 @@ const LANG = { mr: "Marathi", hi: "Hindi", hinglish: "Hinglish", en: "English" }
 const badge = (status) => `<span class="badge b-${esc(status)}">${esc(STATUS[status] || status)}</span>`;
 const modelTag = (m) => (m ? `<span class="model">${esc(short(m))}</span>` : "");
 
+// In-page text box (the browser's own prompt() can be blocked, which made Reject and the passcode do nothing).
+function askText(title, message, placeholder = "", okLabel = "OK") {
+  return new Promise((resolve) => {
+    const back = document.createElement("div");
+    back.className = "dlg-back";
+    back.innerHTML = `<form class="dlg"><h3></h3><p></p><input autocomplete="off"><div class="row"><button type="button" class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-primary"></button></div></form>`;
+    back.querySelector("h3").textContent = title;
+    back.querySelector("p").textContent = message;
+    back.querySelector("input").placeholder = placeholder;
+    back.querySelector(".btn-primary").textContent = okLabel;
+    const done = (v) => { back.remove(); resolve(v); };
+    back.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); done(back.querySelector("input").value); });
+    back.querySelector("[data-x]").addEventListener("click", () => done(null));
+    back.addEventListener("mousedown", (e) => { if (e.target === back) done(null); });
+    document.body.append(back);
+    back.querySelector("input").focus();
+  });
+}
+
 async function api(path, opts = {}, retried = false) {
   const res = await fetch(path, opts);
   const body = await res.json().catch(() => ({}));
   if (res.status === 401 && String(body.detail).startsWith("passcode") && !retried) {
     // Public demo: saved results are free; live models need the passcode the team shares with judges.
-    const code = prompt(`${String(body.detail).replace(/^passcode:\s*/, "")}\n\nPasscode:`);
+    const code = await askText("Demo passcode", String(body.detail).replace(/^passcode:\s*/, ""), "Passcode", "Continue");
     if (code) {
       document.cookie = `hisaab_pass=${encodeURIComponent(code)}; Path=/; Max-Age=86400; SameSite=Lax`;
       return api(path, opts, true);
