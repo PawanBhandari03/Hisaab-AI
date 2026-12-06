@@ -52,8 +52,10 @@ def classify(text: str, channel: str) -> dict[str, Any]:
         answer = (reply.get("data") or {}).get("intent") or {}
         probabilities = {k: round(float(v), 4) for k, v in (answer.get("probabilities") or {}).items()}
         label = max(probabilities, key=probabilities.get) if probabilities else "other"
+        ranked = sorted(probabilities.values(), reverse=True)
+        clear = len(ranked) < 2 or ranked[0] - ranked[1] >= 0.10  # a near tie is not a decision: the LLM reader breaks it
         return {"label": label, "by": model("intent"), "probabilities": probabilities,
-                "confident": probabilities.get(label, 0) >= MIN_INTENT_PROB}
+                "confident": probabilities.get(label, 0) >= MIN_INTENT_PROB and clear}
     except Exception as error:  # the LLM reader below also proposes an intent
         return {"label": "other", "by": model("intent"), "probabilities": {}, "confident": False,
                 "error": f"{type(error).__name__}: {str(error)[:160]}"}

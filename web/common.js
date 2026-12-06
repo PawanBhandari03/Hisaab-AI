@@ -88,6 +88,35 @@ function askText(title, message, placeholder = "", okLabel = "OK") {
   });
 }
 
+// Public demo: fetch the judge passcode (shown on purpose) and apply it, so uploads and typed messages just work.
+let DEMO_INFO = { demo: false };
+const demoReady = fetch("/api/demo").then((r) => r.json()).then((d) => {
+  DEMO_INFO = d;
+  if (d.demo && d.passcode && !document.cookie.includes("hisaab_pass=")) {
+    document.cookie = `hisaab_pass=${encodeURIComponent(d.passcode)}; Path=/; Max-Age=86400; SameSite=Lax`;
+  }
+}).catch(() => {});
+
+// A small in-page form: fields = [{name, label, type?, placeholder?, required?, options?, value?, hint?}]. Resolves with an object, or null.
+function formDialog(title, fields, okLabel = "Save", intro = "") {
+  return new Promise((resolve) => {
+    const back = document.createElement("div");
+    back.className = "dlg-back";
+    const input = (f) => f.options
+      ? `<select name="${f.name}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${f.value === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`
+      : `<input name="${f.name}" type="${f.type || "text"}" placeholder="${esc(f.placeholder || "")}" value="${esc(f.value ?? "")}" ${f.required ? "required" : ""} ${f.type === "number" ? 'step="any" min="0"' : ""} autocomplete="off">`;
+    back.innerHTML = `<form class="dlg wide"><h3>${esc(title)}</h3>${intro ? `<p>${esc(intro)}</p>` : ""}
+      <div class="fgrid">${fields.map((f) => `<label class="ff"><span>${esc(f.label)}${f.required ? " *" : ""}</span>${input(f)}${f.hint ? `<small>${esc(f.hint)}</small>` : ""}</label>`).join("")}</div>
+      <div class="row"><button type="button" class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-primary">${esc(okLabel)}</button></div></form>`;
+    const done = (v) => { back.remove(); resolve(v); };
+    back.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); done(Object.fromEntries(new FormData(e.target))); });
+    back.querySelector("[data-x]").addEventListener("click", () => done(null));
+    back.addEventListener("mousedown", (e) => { if (e.target === back) done(null); });
+    document.body.append(back);
+    back.querySelector("input,select")?.focus();
+  });
+}
+
 async function api(path, opts = {}, retried = false) {
   const res = await fetch(path, opts);
   const body = await res.json().catch(() => ({}));

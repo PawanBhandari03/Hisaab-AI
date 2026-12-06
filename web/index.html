@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/landing.css?v=13">
+  <link rel="stylesheet" href="/static/landing.css?v=14">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -195,7 +195,8 @@
 
 <!-- Call to action -->
 <section style="padding-bottom:110px"><div class="wrap">
-  <div class="cta rv"><div><h2>See a full day's inbox settled.</h2><p>Seven real messages: voice notes, a handwritten chit, a weighbridge slip and a bank export. Process them, then approve.</p></div>
+  <div class="cta rv"><div><h2>See a full day's inbox settled.</h2><p>Seven real messages: voice notes, a handwritten chit, a weighbridge slip and a bank export. Process them, then approve.</p>
+    <p class="tryown" id="tryown" hidden>Want to use your own data? Add farmers and buyers in the Ledger, then paste a WhatsApp message or upload a voice note, photo, PDF or bank CSV. Judge passcode: <b id="pc"></b> (applied automatically).</p></div>
     <a class="btn btn-gold" href="/app" style="flex:none">Open the agent desk <svg viewBox="0 0 32 32"><use href="#i-arrow"/></svg></a></div>
 </div></section>
 
@@ -225,6 +226,9 @@
     if (shown) document.getElementById("lprices").style.setProperty("--n", shown);
     document.getElementById("lprices").innerHTML = cards.join("") || '<div class="price"><div class="k">Prices unavailable right now</div></div>';
   })();
+  fetch("/api/demo").then((r) => r.json()).then((d) => {
+    if (d.demo && d.passcode) { document.getElementById("pc").textContent = d.passcode; document.getElementById("tryown").hidden = false; }
+  }).catch(() => {});
 </script>
 </body>
 </html>

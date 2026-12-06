@@ -20,6 +20,7 @@ from .textutil import normalize_digits
 
 AUDIO = {"wav", "mp3", "ogg", "opus", "m4a", "flac", "aac", "webm"}
 IMAGES = {"jpg", "jpeg", "png", "webp"}
+MAX_PDF_PAGES = 3
 MIN_OCR_CHARS = 15
 
 
@@ -29,7 +30,7 @@ def channel_for(path: Path | None, text: str) -> str:
     suffix = path.suffix.lower().lstrip(".")
     if suffix in AUDIO:
         return "voice"
-    if suffix in IMAGES:
+    if suffix in IMAGES or suffix == "pdf":
         return "photo"
     if suffix == "csv":
         return "csv"
@@ -79,7 +80,33 @@ def transcribe(path: Path) -> dict[str, Any]:
     return {"text": text.strip(), "by": model("transcribe"), "language": data.get("language")}
 
 
+def read_pdf(path: Path) -> dict[str, Any]:
+    """A PDF slip or note: use its text if it has any, otherwise render each page and read it like a photo."""
+    import tempfile
+
+    import pypdfium2 as pdfium
+
+    document = pdfium.PdfDocument(str(path))
+    parts: list[str] = []
+    by = "pdf text"
+    for index in range(min(len(document), MAX_PDF_PAGES)):
+        page = document[index]
+        text = page.get_textpage().get_text_range().strip()
+        if len(text) >= MIN_OCR_CHARS:
+            parts.append(text)
+            continue
+        with tempfile.TemporaryDirectory() as folder:
+            image = Path(folder) / f"page{index + 1}.png"
+            page.render(scale=2).to_pil().convert("RGB").save(image)
+            result = read_photo(image)
+        parts.append(result["text"])
+        by = result["by"]
+    return {"text": "\n".join(p for p in parts if p), "by": by}
+
+
 def read_photo(path: Path) -> dict[str, Any]:
+    if path.suffix.lower() == ".pdf":
+        return read_pdf(path)
     png = image_png(path)
     reply = sie.extract(model("ocr"), "read the photo (OCR)", images=[png], source=path.read_bytes())
     markdown = next((str(e.get("text", "")) for e in reply.get("entities") or []

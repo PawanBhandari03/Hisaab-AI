@@ -113,8 +113,8 @@ M-02, M-04 and M-07 are real recordings and a real photo. Press play on a voice 
 
 - **Typed text:** type `Ramesh Patil Shirur ka paisa kitna` and process it. Expected: ❓ **Question**: *which Ramesh Patil?* (no crop, no father's name, so it asks instead of guessing).
 - **Voice note:** attach a `.ogg`, `.mp3`, `.wav` or `.m4a` file. You can use `data/inbox/voice_irfan_hindi.ogg`. Expected: a Hindi transcript, then an arrival case. A brand-new recording uses live models, so on a cold model it can take about a minute.
-- **Photo / CSV:** attach a photo of a slip or a bank CSV.
-- **Live site only:** uploads and typed messages ask for the demo passcode. A wrong passcode is refused with a clear message; the seven demo messages never ask.
+- **Photo / PDF / CSV:** attach a photo or PDF of a slip, or a bank CSV. (Try `data/inbox/weighbridge_slip_ws4471.png`.)
+- **Live site:** the judge passcode is shown in this box and applied for you, so uploads and typed messages just work.
 
 **Check**
 
@@ -161,6 +161,7 @@ Three tabs:
 - [ ] After approving M-07: a new lot **LOT-0416** (35 bags of onion) appears under Lots.
 - [ ] After approving M-05: buyer balances go down by the matched payments.
 - [ ] All three tabs open and show rows.
+- [ ] **＋ Add farmer** (e.g. Anil Deshmukh, Rahuri), then **＋ Add lot** for him, then send the message `Anil Deshmukh Rahuri, mera 30 bori pyaaz ka paisa kab milega` in **＋ New message**: the agent finds him and answers.
 
 ---
 

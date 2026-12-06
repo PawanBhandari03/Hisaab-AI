@@ -226,6 +226,92 @@ async def new_message(text: str = Form(""), from_name: str = Form("Unknown sende
         return message
 
 
+MAX_BOOK_ROWS = 300
+
+
+def _next_id(prefix: str, ids: Any, start: int) -> str:
+    numbers = [int(i.split("-")[1]) for i in ids if i.split("-")[1].isdigit()]
+    return f"{prefix}-{max(numbers, default=start) + 1}"
+
+
+def _clean(value: str, limit: int = 80) -> str:
+    return " ".join(value.split())[:limit]
+
+
+@app.post("/api/books/farmer")
+def add_farmer(name: str = Form(...), father_name: str = Form(""), village: str = Form(...), phone: str = Form(""),
+               language: str = Form("hi"), nicknames: str = Form(""), advance: float = Form(0),
+               name_local: str = Form(""), village_local: str = Form(""), father_local: str = Form("")) -> dict[str, Any]:
+    """Judges and agents can add their own farmers; the agent matches messages against them straight away."""
+    with _work:
+        state = ledger.load()
+        if len(state["farmers"]) >= MAX_BOOK_ROWS:
+            raise HTTPException(400, "the books are full for this demo")
+        name, village = _clean(name), _clean(village)
+        if not name or not village:
+            raise HTTPException(400, "a farmer needs a name and a village")
+        fid = _next_id("F", state["farmers"], 100)
+        state["farmers"][fid] = {
+            "farmer_id": fid, "name": name, "name_local": _clean(name_local) or name, "father_name": _clean(father_name),
+            "father_local": _clean(father_local) or _clean(father_name), "nicknames": [n.strip() for n in nicknames.split(",") if n.strip()][:6],
+            "village": village, "village_local": _clean(village_local) or village, "phone": _clean(phone, 20),
+            "language": language if language in ("hi", "mr", "en", "hinglish") else "hi", "advance_outstanding": max(0.0, advance)}
+        ledger.audit(state, "person", "added farmer", f"{fid} {name}, {village}")
+        ledger.save(state)
+        return state["farmers"][fid]
+
+
+@app.post("/api/books/buyer")
+def add_buyer(name: str = Form(...), city: str = Form(""), aliases: str = Form(""), phone: str = Form(""),
+              language: str = Form("en"), credit_limit: float = Form(200000), outstanding: float = Form(0)) -> dict[str, Any]:
+    with _work:
+        state = ledger.load()
+        if len(state["buyers"]) >= MAX_BOOK_ROWS:
+            raise HTTPException(400, "the books are full for this demo")
+        name = _clean(name)
+        if not name:
+            raise HTTPException(400, "a buyer needs a name")
+        bid = _next_id("B", state["buyers"], 200)
+        state["buyers"][bid] = {"buyer_id": bid, "name": name, "city": _clean(city), "phone": _clean(phone, 20),
+                                "aliases": [a.strip() for a in (aliases or name).split(",") if a.strip()][:8],
+                                "language": language if language in ("hi", "mr", "en", "hinglish") else "en",
+                                "credit_limit": max(1.0, credit_limit), "outstanding": max(0.0, outstanding)}
+        ledger.audit(state, "person", "added buyer", f"{bid} {name}")
+        ledger.save(state)
+        return state["buyers"][bid]
+
+
+@app.post("/api/books/lot")
+def add_lot(farmer_id: str = Form(...), commodity: str = Form(...), bags: int = Form(...), vehicle: str = Form(""),
+            net_kg: float = Form(0), buyer_id: str = Form(""), rate_per_quintal: float = Form(0)) -> dict[str, Any]:
+    with _work:
+        state = ledger.load()
+        if farmer_id not in state["farmers"]:
+            raise HTTPException(400, "unknown farmer")
+        if commodity not in state["commodities"]:
+            raise HTTPException(400, "unknown crop")
+        if buyer_id and buyer_id not in state["buyers"]:
+            raise HTTPException(400, "unknown buyer")
+        if len(state["lots"]) >= MAX_BOOK_ROWS or not 1 <= bags <= 10000:
+            raise HTTPException(400, "check the number of bags")
+        lot_id = ledger.next_lot_id(state)
+        sold = bool(buyer_id and net_kg > 0 and rate_per_quintal > 0)
+        state["lots"][lot_id] = {"lot_id": lot_id, "farmer_id": farmer_id, "commodity": commodity, "bags": bags,
+                                 "vehicle": _clean(vehicle, 20), "arrival_date": ledger.now()[:10],
+                                 "net_kg": net_kg or None, "buyer_id": buyer_id or None,
+                                 "rate_per_quintal": rate_per_quintal or None,
+                                 "status": "sold" if sold else ("weighed" if net_kg > 0 else "arrived")}
+        ledger.audit(state, "person", "added lot", f"{lot_id} for {farmer_id}")
+        ledger.save(state)
+        return state["lots"][lot_id]
+
+
+@app.get("/api/demo")
+def demo_info() -> dict[str, Any]:
+    """The demo passcode is shown on purpose: judges are meant to try their own data."""
+    return {"demo": DEMO, "passcode": PASSCODE if DEMO else None}
+
+
 @app.post("/api/reset")
 def reset() -> dict[str, Any]:
     with _work:

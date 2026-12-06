@@ -39,6 +39,43 @@ function buyersTable(s) {
     }).join("")}</table>`;
 }
 
+const LANGS = [["hi", "Hindi"], ["mr", "Marathi"], ["hinglish", "Hinglish"], ["en", "English"]];
+
+async function addRecord(kind, s) {
+  const forms = {
+    farmers: ["Add a farmer", "farmer", [
+      { name: "name", label: "Name", required: true, placeholder: "Anil Deshmukh" },
+      { name: "father_name", label: "Father's name", placeholder: "Bhaskar", hint: "Tells two farmers with the same name apart" },
+      { name: "village", label: "Village", required: true, placeholder: "Rahuri" },
+      { name: "phone", label: "Phone", placeholder: "+91 98765 43210" },
+      { name: "language", label: "Replies in", options: LANGS, value: "hi" },
+      { name: "nicknames", label: "Also called", placeholder: "Anil bhau, Deshmukh", hint: "Comma separated" },
+      { name: "advance", label: "Advance outstanding (₹)", type: "number", value: "0" },
+      { name: "name_local", label: "Name in Devanagari (optional)", placeholder: "अनिल देशमुख", hint: "Helps with voice notes" },
+      { name: "village_local", label: "Village in Devanagari (optional)", placeholder: "राहुरी" }]],
+    buyers: ["Add a buyer", "buyer", [
+      { name: "name", label: "Buyer / firm", required: true, placeholder: "Om Traders" },
+      { name: "city", label: "City", placeholder: "Pune" },
+      { name: "aliases", label: "Names on bank statements", placeholder: "OM TRD, Om Traders", hint: "Comma separated; used to match payments" },
+      { name: "phone", label: "Phone", placeholder: "+91 …" },
+      { name: "credit_limit", label: "Credit limit (₹)", type: "number", value: "200000" },
+      { name: "outstanding", label: "Owes now (₹)", type: "number", value: "0" }]],
+    lots: ["Add a lot", "lot", [
+      { name: "farmer_id", label: "Farmer", required: true, options: Object.values(s.farmers).map((f) => [f.farmer_id, `${f.name} · ${f.village}`]) },
+      { name: "commodity", label: "Crop", required: true, options: Object.values(s.commodities).map((c) => [c.code, c.name]) },
+      { name: "bags", label: "Bags", type: "number", required: true, value: "40" },
+      { name: "vehicle", label: "Vehicle number", placeholder: "MH12 AB 1234" },
+      { name: "net_kg", label: "Net weight (kg), if weighed", type: "number", value: "0" },
+      { name: "buyer_id", label: "Buyer, if sold", options: [["", "— not sold yet —"], ...Object.values(s.buyers).map((b) => [b.buyer_id, b.name])] },
+      { name: "rate_per_quintal", label: "Rate ₹/quintal, if sold", type: "number", value: "0" }]],
+  };
+  const [title, path, fields] = forms[kind];
+  const v = await formDialog(title, fields, "Add");
+  if (!v) return;
+  try { await api(`/api/books/${path}`, { method: "POST", body: form(v) }); toast("Added"); load(); }
+  catch (e) { toast(e.message, 5000); }
+}
+
 async function load() {
   const s = await api("/api/state");
   updateShell(s);
@@ -56,7 +93,10 @@ async function load() {
       <div class="card kpi rose"><div class="ki">${icon("send")}</div><div class="k">Replies sent</div><div class="v">${paid}</div><div class="d">after approval</div></div>
     </div>
     <div class="tabs">${Object.entries(tabs).map(([k, [label, n]]) => `<button class="tab ${k === tab ? "active" : ""}" data-tab="${k}">${label} · ${n}</button>`).join("")}</div>
+    <div class="ledger-bar"><span class="muted">Add your own records. The agent uses them straight away, and only you see them.</span>
+      <button class="btn btn-primary btn-sm" data-add="${tab}">＋ Add ${{ lots: "lot", farmers: "farmer", buyers: "buyer" }[tab]}</button></div>
     <div class="card" style="overflow-x:auto">${tabs[tab][2](s)}</div>`;
+  $$("[data-add]").forEach((b) => b.addEventListener("click", () => addRecord(b.dataset.add, s)));
   $$("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; history.replaceState(null, "", `#${tab}`); load(); }));
 }
 load();

@@ -61,7 +61,8 @@ Set `DEMO_MODE=1` when hosting it publicly:
 - Each visitor gets their own copy of the demo books.
 - The seven demo messages are answered from saved model replies (`data/sie_cache/`, rebuilt by `scripts/build_demo_cache.py`).
 - Visitors share a small daily budget of live model calls (`DEMO_LIVE_CALLS_PER_DAY`, default 300).
-- Uploading new messages needs `DEMO_PASSCODE`.
+- Uploading new messages needs `DEMO_PASSCODE`. In the public demo the passcode is shown on the landing page and in the New message box on purpose, and is applied automatically, so judges can try their own data.
+- Judges can add their own farmers, buyers and lots on the Ledger page (private to their browser), then paste a WhatsApp message or upload a voice note, photo, PDF or bank CSV.
 
 ## Deploying (Railway or Render)
 

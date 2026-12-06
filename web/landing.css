@@ -257,3 +257,6 @@ h3, h4, .cta h2, .slip b, .brand b { word-spacing: .06em; }
   .tpanel, .rrow { padding: 24px; } .rrow { grid-template-columns: 48px 1fr; gap: 16px; } .rrow .ri { width: 48px; height: 48px; font-size: 24px; }
   .table th, .table td { padding: 14px 12px; font-size: 13.5px; } .io { padding: 18px; }
 }
+
+.cta .tryown { font-size: 15px; color: #cfe6da; margin-top: 18px; max-width: 560px; }
+.cta .tryown b { color: #f5b53d; font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 6px; }

@@ -171,6 +171,13 @@ message (text / voice / photo / PDF / CSV)
   - **Live site** (https://hisabai-oiap.onrender.com): landing page and its five price cards, all six pages, all seven messages process with the expected results, voice playback, an upload without the passcode gets 401, a wrong passcode gets 401, the right passcode lets a typed message through.
   - `walkthrough.md` rewritten as a tick-box check list for every page, with the live-site and local differences.
 
+- **Dec 6: try-your-own-data.** For judges who test with their own data:
+  - **Editable books:** the Ledger has **＋ Add farmer / buyer / lot** forms (`POST /api/books/*`). The agent matches messages against the new records straight away; in the public demo each visitor has a private copy. Tested: a new farmer and lot, then a Hinglish message about them is matched and answered.
+  - **PDF input:** a PDF slip or note is read from its text layer if it has one, otherwise each page (up to 3) is rendered and read by the OCR model. Tested with a scanned weighbridge slip.
+  - **Passcode shown on purpose:** `/api/demo` returns the passcode in demo mode; it is shown on the landing page and in the New message box and applied automatically.
+  - **Intent:** a near tie between two intents (less than 0.10 apart) is no longer "confident", so the LLM reader decides. Fixed "mera paisa kab milega" being read as an arrival.
+  - **Warm-up** now starts all models at once, automatically; **Reject** and the passcode use an in-page box instead of the browser `prompt()`; the prices page has a bigger chart with sorting, an allowed-price band, bars view, district summary and CSV download.
+
 ## 7. Next steps
 
 1. ~~Public deployment~~ Done Dec 5: live on Render at https://hisabai-oiap.onrender.com. Tested: all 7 demo messages, voice notes play, uploads ask for the passcode.

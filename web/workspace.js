@@ -47,7 +47,8 @@ function renderInbox() {
 }
 
 function originalBlock(m) {
-  const media = m.channel === "photo" ? `<img class="media" src="${mediaUrl(m.file)}" alt="attachment">`
+  const media = m.channel === "photo" && /\.pdf$/i.test(m.file) ? `<div class="chip">${icon("csv")}&nbsp;${esc(String(m.file).split(/[\\/]/).pop())} (PDF)</div>`
+    : m.channel === "photo" ? `<img class="media" src="${mediaUrl(m.file)}" alt="attachment">`
     : m.channel === "voice" ? `<audio controls src="${mediaUrl(m.file)}"></audio>`
     : m.channel === "csv" ? `<div class="chip">${icon("csv")}&nbsp;${esc(String(m.file).split(/[\\/]/).pop())}</div>` : "";
   return `${m.text ? `<div class="bubble in dev">${esc(m.text)}</div>` : ""}${media}`;
@@ -259,22 +260,24 @@ async function runAll() {
   toast("Inbox processed. Review the Approvals page.");
 }
 
-function openComposer() {
+async function openComposer() {
+  await demoReady;
   const bg = document.createElement("div");
   bg.className = "modal-bg";
-  bg.innerHTML = `<div class="modal"><div class="card-head"><h3>Simulate an incoming WhatsApp message</h3><button class="btn btn-ghost btn-sm" data-close>${icon("x")}</button></div>
+  bg.innerHTML = `<div class="modal"><div class="card-head"><h3>Try your own message</h3><button class="btn btn-ghost btn-sm" data-close>${icon("x")}</button></div>
     <form id="composer">
+      <p class="muted" style="margin:0 0 14px;font-size:13.5px">Paste a WhatsApp message in Hindi, Marathi, Hinglish or English, or attach a voice note, a photo or PDF of a slip, or a bank CSV. Use the farmers already in the <a href="/ledger">Ledger</a>, or add your own there first.${DEMO_INFO.demo && DEMO_INFO.passcode ? ` <b>Judges: the demo passcode is <code>${esc(DEMO_INFO.passcode)}</code></b> (already applied for you).` : ""}</p>
       <div class="grid-2"><div class="field"><label>Sender name</label><input name="from_name" placeholder="e.g. Ganesh Pawar"></div>
       <div class="field"><label>Phone (optional)</label><input name="from_phone" placeholder="+91 …"></div></div>
       <div class="field"><label>Message</label><textarea name="text" rows="3" placeholder="Hindi, Marathi, Hinglish or English…"></textarea></div>
-      <label class="drop"><input type="file" name="file" accept="audio/*,image/*,.csv">${icon("clip")}<span id="dropLabel">Attach a voice note, a photo or a bank CSV (optional)</span></label>
+      <label class="drop"><input type="file" name="file" accept="audio/*,image/*,.csv,.pdf,application/pdf">${icon("clip")}<span id="dropLabel">Attach a voice note, a photo, a PDF or a bank CSV (optional)</span></label>
       <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close>Cancel</button><button class="btn btn-primary" type="submit">Send to inbox</button></div>
     </form></div>`;
   document.body.append(bg);
   const close = () => bg.remove();
   $$("[data-close]", bg).forEach((b) => b.addEventListener("click", close));
   bg.addEventListener("click", (e) => { if (e.target === bg) close(); });
-  $("input[type=file]", bg).addEventListener("change", (e) => { $("#dropLabel").textContent = e.target.files[0] ? e.target.files[0].name : "Attach a voice note, a photo or a bank CSV (optional)"; });
+  $("input[type=file]", bg).addEventListener("change", (e) => { $("#dropLabel").textContent = e.target.files[0] ? e.target.files[0].name : "Attach a voice note, a photo, a PDF or a bank CSV (optional)"; });
   $("#composer").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
