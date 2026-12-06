@@ -95,7 +95,7 @@ function wireTooltip(r) {
   const tip = document.createElement("div");
   tip.className = "tooltip hidden";
   document.body.append(tip);
-  $$("#chart .chart-row").forEach((row) => {
+  $$("#chart .chart-row[data-i]").forEach((row) => {
     const m = r.markets[row.dataset.i];
     row.addEventListener("mousemove", (e) => {
       tip.innerHTML = `<div class="tt-t">${esc(m.market)}, ${esc(m.district)}</div>

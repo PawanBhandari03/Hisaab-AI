@@ -174,8 +174,10 @@ function renderShell(active, { title, sub, actions = "" }) {
   document.body.prepend(shell);
   $("#warmBtn").addEventListener("click", warmUp);
   $("#resetBtn").addEventListener("click", async () => {
-    if (!confirm("Reset the demo ledger, inbox and cases to the starting state?")) return;
+    const ok = await formDialog("Reset demo data", [], "Reset", "This puts the ledger, inbox and cases back to the starting state. Records you added are cleared.");
+    if (ok === null) return;
     await api("/api/reset", { method: "POST" });
+    sessionStorage.setItem("hisaab_welcomed", "");  // so the first-visit run plays again
     toast("Demo data reset");
     setTimeout(() => location.reload(), 500);
   });

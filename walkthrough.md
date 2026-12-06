@@ -235,4 +235,4 @@ python scripts/selfcheck.py        # 31 checks on the seven demo messages, in me
 python scripts/eval_matching.py --seed 21   # farmer matching on a fresh 50-farmer set: 0% wrong
 ```
 
-Last run (Dec 5): selfcheck **31/31**; matching **100% right, 0% asked, 0% wrong** on seed 21, **98% right, 2% asked, 0% wrong** on seed 7. A browser run that clicks through every page above (64 checks, including phone width) passed locally with no JavaScript errors; on the live site every page, all seven messages and the passcode refusal were checked.
+Last run (Dec 5): selfcheck **31/31**; matching **100% right, 0% asked, 0% wrong** on seed 21, **98% right, 2% asked, 0% wrong** on seed 7. A browser run that clicks through every page above (65 checks, including phone width) passed locally with no JavaScript errors; on the live site every page, all seven messages and the passcode refusal were checked.

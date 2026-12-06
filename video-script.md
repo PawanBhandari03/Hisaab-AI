@@ -1,6 +1,6 @@
 # Hisaab AI: demo video script
 
-Target length: about 3 minutes 45 seconds (the organisers allow 7 minutes at most; shorter is better). Voice: male, American English, calm and clear. About 560 spoken words.
+Target length: about 4 minutes 30 seconds (the organisers allow 7 minutes at most; shorter is better). Voice: male, American English, calm and clear. About 680 spoken words.
 
 Each scene has the **screen** (what is recorded) and the **voiceover** (what is said). Text in the voiceover is final.
 
@@ -55,19 +55,19 @@ Nothing reaches the books or a farmer until a person approves. Approving updates
 **Voiceover:**
 And you can use your own data. Add a farmer, a buyer, or a lot in the ledger. Then paste a WhatsApp message, or upload a voice note, a photo, a PDF, or a bank export. The judge passcode is shown right there and applied for you. The sample books hold twenty-four farmers, eight buyers and fifteen lots, with real voice notes and a real handwritten chit.
 
-## 8. Safety and proof (3:25 – 3:50) · landing "Safety", then a slide of the numbers
+## 8. Why this is different from other solutions (3:25 – 4:10) · landing "Safety", then the deck's accuracy slide and "Beyond the brief" slide
 
-**Screen:** the safety panel, then the deck slide with the accuracy chart.
-
-**Voiceover:**
-We also caught real translation failures in testing. One model turned "onion" into "garlic." Every translation is checked for numbers, crop, names and script, then guarded, with a reviewed template as the last resort. Thirty-one automatic checks and sixty-four browser checks pass.
-
-## 9. Close (3:50 – 4:05) · landing call to action, then title card
-
-**Screen:** the landing call to action, then the closing title card with the link.
+**Screen:** the safety panel, then the deck slide with the accuracy chart (three methods side by side), then the deck slide listing the extras.
 
 **Voiceover:**
-It runs on SIE, live government prices from data dot gov dot in, and a Gemini fallback, deployed with Docker on Render, and open source under MIT. Hisaab AI: safe where it must be exact, flexible where messages are messy. Thank you.
+Many teams will tackle this same problem, so here is what sets Hisaab AI apart. First, it is built on real messages, not clean samples: real voice notes and real handwriting. Second, it is measured. On a fresh set of one hundred twenty-five messy queries it paid zero wrong farmers, and it asks when it should, while the reranker alone paid thirty-two wrong. Third, the rules decide in code, using live government prices and buyer credit, so money is never a model's guess. Fourth, we caught real translation mistakes, like onion turned into garlic, and block them before they reach a farmer. And it is a complete, deployed product: approvals, an audit log, your own data, PDF input, and a demo that costs nothing to run. Thirty-one automatic checks and the browser tests all pass.
+
+## 9. Tech and close (4:10 – 4:30) · landing call to action, then the closing title card
+
+**Screen:** the landing call to action, then the closing title card with the live link, GitHub link and passcode.
+
+**Voiceover:**
+Under the hood: Python and FastAPI, ten models on Superlinked's SIE, live prices from data dot gov dot in, and a Gemini fallback, packaged with Docker and deployed on Render, open source under MIT. Hisaab AI: safe where it must be exact, flexible where messages are messy. Thank you.
 
 ---
 
@@ -76,10 +76,10 @@ It runs on SIE, live government prices from data dot gov dot in, and a Gemini fa
 - [x] Name and team: Pawan Bhandari, Team SoloDolo (scene 1)
 - [x] What we built, and the problem (scenes 1, 2)
 - [x] The SIE models used (scene 2)
-- [x] APIs: SIE, Agmarknet (data.gov.in), Gemini fallback (scene 9)
+- [x] Tech stack and APIs: Python, FastAPI, Docker, Render, SIE, Agmarknet (data.gov.in), Gemini fallback (scene 9)
 - [x] Real inputs and sample data size (scenes 4, 5, 7)
-- [x] What is different: asks instead of guessing, live rules, translation safety, measured accuracy (scenes 4, 5, 8)
-- [x] Bonus: live deployment, bring your own data, PDF, real recordings, audit log (scenes 6, 7, 9)
+- [x] How we are better than other teams on the same problem: real inputs, measured accuracy (0 wrong vs 32 for the reranker alone), asks instead of guessing, rules in code with live prices, translation safety, a complete deployed product (scenes 4, 5, 8)
+- [x] Bonus: live deployment, bring your own data, PDF, real recordings, audit log (scenes 6, 7, 8, 9)
 - [x] UI tour: workspace, approvals, ledger, prices, activity (scenes 3 to 6)
 
 ## Production notes

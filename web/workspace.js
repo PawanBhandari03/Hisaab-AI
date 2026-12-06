@@ -214,8 +214,10 @@ async function select(id) {
   const m = state.messages.find((x) => x.id === id);
   if (!m) return;
   if (running.has(id)) return renderWorking(m);
-  if (m.case_id) renderCase(await api(`/api/cases/${m.case_id}`));
-  else renderNew(m);
+  if (m.case_id) {
+    try { renderCase(await api(`/api/cases/${m.case_id}`)); }
+    catch { await refresh(); renderNew(state.messages.find((x) => x.id === id) || m); } // the books were reset elsewhere
+  } else renderNew(m);
 }
 
 async function processMsg(id) {

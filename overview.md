@@ -182,6 +182,8 @@ message (text / voice / photo / PDF / CSV)
 
 - **Dec 6: submission material.** Pitch deck written (`Hisaab-AI-pitch-deck.pptx` and `.pdf`, 13 slides: problem, solution, product, the two hard cases, payout, safety, ten SIE models, real data, measured accuracy, bonus features, close). Demo video script written (`video-script.md`, about 3:45, covers name and team, the SIE models, APIs, data, what is different, and the bonus features). The video itself is next, after the narration voice is chosen.
 
+- **Dec 6: final check and fixes.** Re-ran everything after the new features: selfcheck 31/31, browser click-through **65/65 with no JavaScript errors** (now also covers adding a farmer in the Ledger). Found and fixed: hovering the prices chart header threw an error; the Reset confirmation used the browser's `confirm()` box (can be blocked) and is now an in-page dialog that also replays the first-visit run; the workspace no longer errors if the books are reset while a case is open. Pitch deck data re-verified against the code and data files (corrected: 15 villages, and what bge-m3 does). Video script extended with a "why we are better than other teams" scene and the tech stack (about 4:30).
+
 ## 7. Next steps
 
 1. ~~Public deployment~~ Done Dec 5: live on Render at https://hisabai-oiap.onrender.com. Tested: all 7 demo messages, voice notes play, uploads ask for the passcode.
