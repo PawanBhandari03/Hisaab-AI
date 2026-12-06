@@ -211,7 +211,7 @@ async function loadTicker() {
 // Start idle models quietly once per tab, so the first case is not slow. Ignored if a passcode is needed.
 if (!sessionStorage.hisaab_warmed) {
   sessionStorage.hisaab_warmed = "1";
-  fetch("/api/warmup", { method: "POST" }).catch(() => {});
+  demoReady.then(() => fetch("/api/warmup", { method: "POST" })).catch(() => {});
 }
 
 async function warmUp() {
