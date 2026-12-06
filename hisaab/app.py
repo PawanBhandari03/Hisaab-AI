@@ -306,7 +306,7 @@ def add_lot(farmer_id: str = Form(...), commodity: str = Form(...), bags: int = 
         return state["lots"][lot_id]
 
 
-@app.get("/api/demo")
+@app.api_route("/api/demo", methods=["GET", "HEAD"])  # HEAD too: uptime monitors ping with HEAD
 def demo_info() -> dict[str, Any]:
     """The demo passcode is shown on purpose: judges are meant to try their own data."""
     return {"demo": DEMO, "passcode": PASSCODE if DEMO else None}
